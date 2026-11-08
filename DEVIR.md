@@ -326,3 +326,9 @@ Küçük bir Unity mobil oyun stüdyosu (Voo Game Studio / Pixel Game) için tek
 - `scripts/gameideas.mjs`: Claude (web açık) App Store listelerinin özetine (`chartDigest`, testli: ilk 20, yeni girenler, 5+ sıra yükselenler, türler), oyunlarımıza, oyun kartlarına ve son 14 gün metriklerine bakıp 5 yeni oyun fikri (neden şimdi, oynanış, reklam anı, para, ~hafta, elimizdekinden ne kullanılır, ilham, risk, puanlar) ve mevcut oyunlara 3-5 küçük ekleme yazar. Kayıt: `app_settings.game_ideas`.
 - Tetik: panelde "Yeni fikir üret" (`game_ideas_request` = { at, note }, isteğe bağlı yön notu) ya da haftada bir. `assistant.yml` › `trends` işi: `trends-check` hem trendleri hem fikirleri sorar, `which` çıktısıyla ikisini/birini çalıştırır (iş süresi 40 dk).
 - Beğen/geç: `app_settings.game_ideas_feedback` › items[fikir adı] = like | pass; sonraki istemde kullanılır. Önceki fikirler tekrar önerilmez.
+
+## Google Ads kampanya detayı (betik v3, phase15)
+- Sorun: betik `segments.date DURING LAST_30_DAYS` kullanıyordu; bu bugünü kapsamaz ve metrik sorgusu gösterim almamış kampanyayı hiç döndürmez. Yeni açılan kampanya ve bugünün harcaması panelde görünmüyordu.
+- Betik v3 (`AdConnect.tsx`): tarih aralığı hesabın saat dilimine göre `BETWEEN 30 gün önce AND bugün`; ayrıca kampanya listesi (metriksiz: durum, primary_status + nedenleri, kanal, hedef, teklif, günlük bütçe, hedef CPA), reklam onay sayıları (ad_group_ad.policy_summary) ve ülke kırılımı. Her ek sorgu ayrı try içinde.
+- `supabase/phase15-ads-campaigns.sql`: `ingest_ads` (phase14 içeriği + `campaigns`/`ads` → `app_settings.ads_campaigns`[platform] = { at, items (game_id eklenmiş), ads }). Bağlantı mesajı "betik v3".
+- Panel: Reklam sayfasının başında `GoogleCampaigns` kartı: Türkçe durum ve neden açıklamaları, bütçe, hedef maliyet, bugün / 30 gün harcama-kurulum-gösterim, reklam onayları; veri 3 saatten eskiyse betik sıklığı uyarısı.

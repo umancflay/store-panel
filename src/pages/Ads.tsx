@@ -8,6 +8,7 @@ import AdConnect from '../components/AdConnect'
 import AdTrends from '../components/AdTrends'
 import AdProfit from '../components/AdProfit'
 import { BudgetGuard } from '../components/Guards'
+import GoogleCampaigns from '../components/GoogleCampaigns'
 import { money } from '../lib/format'
 import { useStore } from '../lib/store'
 import { trDateTime } from '../lib/rows'
@@ -35,6 +36,8 @@ export default function Ads() {
         <h1>Reklam panosu</h1>
         <p>Platform seç, sonra oyun. Para harcayan her adım senin onayını bekler.</p>
       </div>
+
+      <GoogleCampaigns />
 
       <AdDashboard />
 

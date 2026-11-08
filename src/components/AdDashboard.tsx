@@ -234,7 +234,7 @@ export default function AdDashboard() {
       <section className="card">
         <div className="card-title">Reklam panosu</div>
         <div className="empty" style={{ whiteSpace: 'normal' }}>
-          {connected.meta ? 'Bağlı reklam hesaplarında son 60 günde harcama yok.' : 'Henüz bağlı reklam hesabı yok. Ayarlar › Meta adımlarını izle.'}
+          {connected.meta || connected.google_ads ? 'Bağlı reklam hesaplarında son 60 günde gösterim alan kampanya yok. Yeni açtığın kampanya birkaç saat içinde gösterim almaya başlayınca burada görünür.' : 'Henüz bağlı reklam hesabı yok. Aşağıdaki "Reklam hesapları" bölümündeki adımları izle.'}
         </div>
       </section>
     )

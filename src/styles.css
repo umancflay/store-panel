@@ -1371,3 +1371,15 @@ html.glass .inner, html.glass .trend, html.glass .verdict, html.glass .studio-wa
 .idea-more dd { margin: 0; }
 .icon-btn.on-like { color: var(--green); border-color: rgba(52,211,153,.5); }
 .icon-btn.on-pass { color: var(--red, #ff6b6b); border-color: rgba(255,107,107,.5); }
+
+/* Google Ads kampanya detayı */
+.gcamp-list { display: flex; flex-direction: column; gap: 10px; }
+.gcamp { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); }
+.gcamp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.gcamp-stats div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gcamp-stats span { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.gcamp-stats b { font-size: 17px; font-weight: 600; }
+.gcamp-stats small { font-size: 11px; color: var(--muted); }
+.gcamp-ads { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.gcamp-reasons { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.55; color: #ffd28a; }
+@media (max-width: 720px) { .gcamp-stats { grid-template-columns: repeat(2, 1fr); } }

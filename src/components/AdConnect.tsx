@@ -13,19 +13,26 @@ const SUPA = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const ANON = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
 function adsScript(key: string) {
-  return `// Voo Game Studio paneli, betik sürüm 2: kampanya sonuçlarını ve ülke kırılımını panele gönderir (sadece okur, hiçbir şeyi değiştirmez).
+  return `// Voo Game Studio paneli, betik sürüm 3: kampanyaları (yeni açılanlar dahil), durumlarını, bütçelerini,
+// reklam onaylarını, günlük sonuçları (bugün dahil) ve ülke kırılımını panele gönderir. Sadece okur, hiçbir şeyi değiştirmez.
 var PANEL = '${SUPA}/rest/v1/rpc/ingest_ads';
 var APIKEY = '${ANON}';
 var KEY = '${key}';
 
+function each(q, fn) { var it = AdsApp.search(q); while (it.hasNext()) fn(it.next()); }
+
 function main() {
-  var q = 'SELECT campaign.id, campaign.name, campaign.status, campaign.advertising_channel_type, ' +
-    'campaign.app_campaign_setting.app_id, segments.date, metrics.cost_micros, metrics.impressions, ' +
-    'metrics.clicks, metrics.conversions FROM campaign WHERE segments.date DURING LAST_30_DAYS';
-  var it = AdsApp.search(q);
+  var acc = AdsApp.currentAccount();
+  var tz = acc.getTimeZone();
+  var today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  var from = Utilities.formatDate(new Date(Date.now() - 30 * 864e5), tz, 'yyyy-MM-dd');
+  var range = "segments.date BETWEEN '" + from + "' AND '" + today + "'";
+
+  // 1) Günlük sonuçlar (bugün dahil)
   var rows = [];
-  while (it.hasNext()) {
-    var r = it.next();
+  each('SELECT campaign.id, campaign.name, campaign.status, campaign.advertising_channel_type, ' +
+    'campaign.app_campaign_setting.app_id, segments.date, metrics.cost_micros, metrics.impressions, ' +
+    'metrics.clicks, metrics.conversions FROM campaign WHERE ' + range, function (r) {
     var app = r.campaign.appCampaignSetting || {};
     rows.push({
       id: String(r.campaign.id), name: r.campaign.name, status: r.campaign.status,
@@ -34,38 +41,80 @@ function main() {
       clicks: Number(r.metrics.clicks || 0), conversions: Number(r.metrics.conversions || 0),
       installs: r.campaign.advertisingChannelType === 'MULTI_CHANNEL' ? Number(r.metrics.conversions || 0) : 0
     });
-  }
-  var payload = { v: 2, platform: 'google_ads', account: AdsApp.currentAccount().getCustomerId(), currency: AdsApp.currentAccount().getCurrencyCode(), rows: rows };
-  // Ülke kırılımı (son 30 gün toplamı); hata olursa kampanya verisi yine gider
+  });
+  var payload = { v: 3, platform: 'google_ads', account: acc.getCustomerId(), currency: acc.getCurrencyCode(), rows: rows };
+
+  // 2) Kampanya listesi ve durumu (hiç gösterim almamış yeni kampanyalar dahil)
   try {
-    var geo = AdsApp.search('SELECT campaign.id, geographic_view.country_criterion_id, metrics.cost_micros, ' +
-      'metrics.impressions, metrics.clicks, metrics.conversions FROM geographic_view WHERE segments.date DURING LAST_30_DAYS');
+    var camps = {};
+    each('SELECT campaign.id, campaign.name, campaign.status, campaign.serving_status, campaign.primary_status, ' +
+      'campaign.primary_status_reasons, campaign.advertising_channel_type, campaign.advertising_channel_sub_type, ' +
+      'campaign.app_campaign_setting.app_id, campaign.app_campaign_setting.bidding_strategy_goal_type, ' +
+      "campaign.bidding_strategy_type, campaign_budget.amount_micros FROM campaign WHERE campaign.status != 'REMOVED'", function (r) {
+      var c = r.campaign, app = c.appCampaignSetting || {};
+      camps[c.id] = {
+        id: String(c.id), name: c.name, status: c.status, serving: c.servingStatus || null,
+        primary: c.primaryStatus || null, reasons: c.primaryStatusReasons || [],
+        channel: c.advertisingChannelType, subChannel: c.advertisingChannelSubType || null,
+        appId: app.appId || null, goal: app.biddingStrategyGoalType || null, bidding: c.biddingStrategyType || null,
+        budget: r.campaignBudget ? Number(r.campaignBudget.amountMicros || 0) / 1e6 : null, targetCpa: null
+      };
+    });
+    try {
+      each("SELECT campaign.id, campaign.target_cpa.target_cpa_micros, campaign.maximize_conversions.target_cpa_micros FROM campaign WHERE campaign.status != 'REMOVED'", function (r) {
+        var c = camps[r.campaign.id]; if (!c) return;
+        var t = (r.campaign.targetCpa && r.campaign.targetCpa.targetCpaMicros) || (r.campaign.maximizeConversions && r.campaign.maximizeConversions.targetCpaMicros);
+        if (t) c.targetCpa = Number(t) / 1e6;
+      });
+    } catch (e) { Logger.log('Teklif hedefi alınamadı: ' + e); }
+    payload.campaigns = Object.keys(camps).map(function (k) { return camps[k]; });
+  } catch (e) { Logger.log('Kampanya listesi alınamadı: ' + e); }
+
+  // 3) Reklamların onay durumu (kampanya başına onaylı / incelemede / reddedilen)
+  try {
+    var ads = {};
+    each("SELECT campaign.id, ad_group_ad.status, ad_group_ad.policy_summary.approval_status, ad_group_ad.policy_summary.review_status FROM ad_group_ad WHERE ad_group_ad.status != 'REMOVED'", function (r) {
+      var a = ads[r.campaign.id] || (ads[r.campaign.id] = { campaignId: String(r.campaign.id), total: 0, approved: 0, review: 0, limited: 0, disapproved: 0, paused: 0 });
+      var p = r.adGroupAd.policySummary || {};
+      a.total++;
+      if (r.adGroupAd.status === 'PAUSED') a.paused++;
+      if (p.approvalStatus === 'DISAPPROVED') a.disapproved++;
+      else if (p.approvalStatus === 'APPROVED_LIMITED' || p.approvalStatus === 'AREA_OF_INTEREST_ONLY') a.limited++;
+      else if (p.reviewStatus === 'REVIEW_IN_PROGRESS' || p.reviewStatus === 'UNDER_APPEAL' || p.approvalStatus === 'UNKNOWN') a.review++;
+      else if (p.approvalStatus === 'APPROVED') a.approved++;
+    });
+    payload.ads = Object.keys(ads).map(function (k) { return ads[k]; });
+  } catch (e) { Logger.log('Reklam onayları alınamadı: ' + e); }
+
+  // 4) Ülke kırılımı (son 30 gün toplamı)
+  try {
     var sum = {}, ids = {};
-    while (geo.hasNext()) {
-      var g = geo.next();
+    each('SELECT campaign.id, geographic_view.country_criterion_id, metrics.cost_micros, ' +
+      'metrics.impressions, metrics.clicks, metrics.conversions FROM geographic_view WHERE ' + range, function (g) {
       var cid = String(g.geographicView.countryCriterionId || '');
-      if (!cid) continue;
+      if (!cid) return;
       var k = g.campaign.id + '|' + cid;
       var s = sum[k] || (sum[k] = { campaignId: String(g.campaign.id), geo: cid, cost: 0, impressions: 0, clicks: 0, conversions: 0 });
       s.cost += Number(g.metrics.costMicros || 0) / 1e6; s.impressions += Number(g.metrics.impressions || 0);
       s.clicks += Number(g.metrics.clicks || 0); s.conversions += Number(g.metrics.conversions || 0);
       ids[cid] = true;
-    }
+    });
     var codes = {}, list = Object.keys(ids);
     if (list.length) {
-      var gt = AdsApp.search('SELECT geo_target_constant.id, geo_target_constant.country_code FROM geo_target_constant ' +
-        'WHERE geo_target_constant.id IN (' + list.join(',') + ')');
-      while (gt.hasNext()) { var c = gt.next().geoTargetConstant; codes[String(c.id)] = c.countryCode; }
+      each('SELECT geo_target_constant.id, geo_target_constant.country_code FROM geo_target_constant ' +
+        'WHERE geo_target_constant.id IN (' + list.join(',') + ')', function (r) { codes[String(r.geoTargetConstant.id)] = r.geoTargetConstant.countryCode; });
     }
     payload.breakdowns = Object.keys(sum).map(function (k) { var s = sum[k]; s.key = codes[s.geo] || ''; delete s.geo; return s; })
       .filter(function (s) { return s.key && (s.cost > 0 || s.impressions > 0); });
   } catch (e) { Logger.log('Ülke kırılımı alınamadı: ' + e); }
+
   var res = UrlFetchApp.fetch(PANEL, {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: { apikey: APIKEY },
     payload: JSON.stringify({ p_key: KEY, p_payload: payload })
   });
   Logger.log('Panel: ' + res.getResponseCode() + ' ' + res.getContentText());
+  Logger.log('Kampanya: ' + (payload.campaigns ? payload.campaigns.length : '?') + ', günlük satır: ' + rows.length);
 }
 `
 }
@@ -146,8 +195,8 @@ export default function AdConnect() {
             </div>
             <span className={`badge ${googleOn ? 'b-ok' : 'b-warning'}`}>{googleOn ? 'Bağlı' : 'Kurulum bekliyor'}</span>
           </div>
-          {googleOn && !/betik v2/.test(google?.message ?? '') && (
-            <div className="adc-update small">Yeni betik hazır: kampanyaları <b>ülke ülke</b> de gönderiyor. "Betiği göster" › kopyala › Google Ads'teki "Voo Panel" betiğinin içini silip yapıştır › Kaydet.</div>
+          {googleOn && !/betik v[3-9]/.test(google?.message ?? '') && (
+            <div className="adc-update small">Yeni betik hazır (sürüm 3): yeni açılan kampanyaları, <b>bugünün harcamasını</b>, kampanya durumunu, bütçeyi, reklam onaylarını ve ülkeleri de gönderiyor. "Betiği göster" › kopyala › Google Ads'teki "Voo Panel" betiğinin içini silip yapıştır › Kaydet.</div>
           )}
           {!showScript ? (
             <button type="button" className="btn btn-primary sm" onClick={() => prepare()}><KeyRound size={13} /> {googleOn ? 'Betiği göster' : 'Kurulumu başlat'}</button>
