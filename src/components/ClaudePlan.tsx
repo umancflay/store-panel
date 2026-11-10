@@ -9,7 +9,7 @@ import { ASSISTANT, taskCode, type Task, type WorkPlan, type WorkSuggestion } fr
 import { GameLogo, initials } from './ui'
 import { triggerWorkflow } from '../lib/trigger'
 
-const levelColor = { critical: '#FF7A55', medium: '#E8C07A', low: '#8FD3AE' }
+const levelColor = { critical: '#FF7A55', medium: '#7F8D9C', low: '#C9D3DD' }
 
 // Claude'un haftalık iş bölümü: haftanın özeti, kişi başı odak ve "kabul et / geç" önerileri.
 // Kabul edilmeden hiçbir görev açılmaz, sorumlu değişmez. "Haftayı planla" isteği 10 dakika içinde işlenir.

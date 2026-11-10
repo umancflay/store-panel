@@ -339,7 +339,7 @@ function Shots({ p, idea, patch, run, me, onRender, onDetail }: { p: Project; id
             <input className="input sm" defaultValue={s.text} maxLength={40} onBlur={(e) => e.target.value !== s.text && run(() => setShot(i, { text: e.target.value }))} placeholder="Ekran yazısı (boş bırakılabilir)" aria-label={`${i + 1}. çekim yazısı`} />
           </div>
           <div className="shot-file">
-            {s.fileId ? <span className="small flex" style={{ gap: 4 }}><Check size={12} color="var(--green)" /> {s.fileName ?? 'kayıt'}</span> : <span className="small" style={{ color: '#E8C07A' }}>Kayıt eksik</span>}
+            {s.fileId ? <span className="small flex" style={{ gap: 4 }}><Check size={12} color="var(--green)" /> {s.fileName ?? 'kayıt'}</span> : <span className="small" style={{ color: '#7F8D9C' }}>Kayıt eksik</span>}
             <div className="flex" style={{ gap: 4 }}>
               <button type="button" className="btn sm" disabled={busy !== null} onClick={() => { target.current = i; input.current?.click() }}>
                 {busy === i ? <Loader2 size={12} className="spin" /> : <Upload size={12} />} Yükle

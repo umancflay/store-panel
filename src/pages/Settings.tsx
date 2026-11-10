@@ -126,7 +126,7 @@ export default function Settings() {
             const bad = c?.status === 'error'
             return (
               <div className="row" key={s.id}>
-                <span className="icon-box sm" style={ok ? { width: 36, height: 36 } : { width: 36, height: 36, background: 'rgba(255,255,255,.05)', boxShadow: 'none', color: 'var(--muted)' }}>
+                <span className="icon-box sm" style={ok ? { width: 36, height: 36 } : { width: 36, height: 36, background: 'rgba(218,228,240,.05)', boxShadow: 'none', color: 'var(--muted)' }}>
                   {ok ? <Link2 size={15} /> : <Link2Off size={15} />}
                 </span>
                 <div className="grow">

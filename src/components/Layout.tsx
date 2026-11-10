@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   Home, Radar, Bot, KanbanSquare, Network, Users, Workflow, NotebookPen, CalendarDays, Wallet, Megaphone,
   BellRing, Gamepad2, MessageSquareText, LayoutDashboard, FolderOpen, Settings, RefreshCw, LogOut, Menu, X, CheckCircle2, AlertTriangle, Info, ChevronDown, Search, Rocket, Clapperboard, Activity,
-  Swords,
+  Swords, Lightbulb,
 } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { useStore } from '../lib/store'
@@ -58,7 +58,7 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
     items: [
       {
         to: '/oyunlar', label: 'Oyunlar', hint: 'Mağazalar, rakipler, oyun fikirleri', icon: Gamepad2,
-        tabs: [tab('/oyunlar', 'Oyunlar', 'Mağazalar', Gamepad2), tab('/yorumlar', 'Yorumlar', 'Oyuncular', MessageSquareText), tab('/rakipler', 'Rakipler', 'Arama sırası', Swords)],
+        tabs: [tab('/oyunlar', 'Oyunlar', 'Mağazalar', Gamepad2), tab('/yorumlar', 'Yorumlar', 'Oyuncular', MessageSquareText), tab('/rakipler', 'Rakipler', 'Arama sırası', Swords), tab('/fikirler', 'Fikirler', 'Popüler oyunlar, yeni fikirler', Lightbulb)],
       },
       { to: '/gelir', label: 'Gelir', hint: 'AdMob ve satış', icon: Wallet },
       {

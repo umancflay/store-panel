@@ -25,8 +25,8 @@ function Compare({ cur, prev }: { cur: number[]; prev: number[] }) {
   const scale = (v: number[]) => v.map((x) => (x / max) * 100)
   return (
     <svg width="74" height="40" viewBox="0 0 74 40" aria-hidden style={{ flexShrink: 0 }}>
-      {prev.length > 1 && <path d={curvePath(scale(prev), 74, 40, 4)} fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="1.3" />}
-      <path d={curvePath(scale(cur), 74, 40, 4)} fill="none" stroke="#8FD3AE" strokeWidth="1.6" />
+      {prev.length > 1 && <path d={curvePath(scale(prev), 74, 40, 4)} fill="none" stroke="rgba(218,228,240,.25)" strokeWidth="1.3" />}
+      <path d={curvePath(scale(cur), 74, 40, 4)} fill="none" stroke="#C9D3DD" strokeWidth="1.6" />
     </svg>
   )
 }
@@ -85,7 +85,7 @@ export default function AdmobSummary() {
 
   return (
     <>
-      <section className="card" style={{ background: 'linear-gradient(150deg, #2a2a2a, #161616)' }}>
+      <section className="card" style={{ background: 'linear-gradient(150deg, #292b2f, #15171b)' }}>
         <div className="card-title">Toplam tahmini kazanç</div>
         <div className="card-sub">AdMob · reklam geliri</div>
         <div className="grid g-4" style={{ marginTop: 14 }}>

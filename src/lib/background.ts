@@ -6,7 +6,8 @@ import { supabase, isDemo } from './supabase'
 // app_settings.ui_backgrounds › e-postana da yazılır, başka cihazda da aynı arka plan gelir.
 // Hazır fotoğraflar Unsplash'ten (Lorem Picsum üzerinden; ücretsiz kullanım lisansı).
 
-export type Background = { kind: 'none' } | { kind: 'preset'; id: string; dim: number } | { kind: 'custom'; url: string; dim: number }
+// v: tema sürümü. Obsidyen temaya geçişte (v2) eski kayıtlı fotoğraf seçimleri bir kez sıfırlanır.
+export type Background = ({ kind: 'none' } | { kind: 'preset'; id: string; dim: number } | { kind: 'custom'; url: string; dim: number }) & { v?: number }
 
 const pic = (id: number, w = 1920, h = 1080) => `https://picsum.photos/id/${id}/${w}/${h}`
 export const PRESETS = [
@@ -25,8 +26,8 @@ export const PRESETS = [
   { id: 'gece', name: 'Gece şehir', url: pic(122), thumb: pic(122, 320, 180) },
   { id: 'vadi', name: 'Puslu vadi', url: pic(11), thumb: pic(11, 320, 180) },
 ]
-export const DEFAULT_BG: Background = { kind: 'preset', id: 'gunbatimi', dim: 0.4 }
-const KEY = 'ui-bg'
+export const DEFAULT_BG: Background = { kind: 'none', v: 2 }
+const KEY = 'ui-bg2'
 
 export function readLocal(): Background {
   try {
@@ -69,7 +70,7 @@ export function useBackground(email?: string) {
     if (isDemo || !email) return
     supabase!.from('app_settings').select('value').eq('key', 'ui_backgrounds').maybeSingle().then(({ data }) => {
       const remote = (data as { value?: Record<string, Background> } | null)?.value?.[email.toLowerCase()]
-      if (remote && JSON.stringify(remote) !== JSON.stringify(readLocal())) {
+      if (remote && remote.v === 2 && JSON.stringify(remote) !== JSON.stringify(readLocal())) {
         try { localStorage.setItem(KEY, JSON.stringify(remote)) } catch { /* yer yok */ }
         applyBackground(remote)
         setBg(remote)
@@ -77,7 +78,8 @@ export function useBackground(email?: string) {
     })
   }, [email])
 
-  const save = useCallback(async (next: Background) => {
+  const save = useCallback(async (picked: Background) => {
+    const next: Background = { ...picked, v: 2 }
     setBg(next)
     applyBackground(next)
     try { localStorage.setItem(KEY, JSON.stringify(next)) } catch { /* fotoğraf çok büyükse sadece bu oturumda kalır */ }

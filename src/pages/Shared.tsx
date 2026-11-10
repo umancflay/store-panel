@@ -12,7 +12,7 @@ import { SampleBanner, initials, Seg } from '../components/ui'
 import Select from '../components/Select'
 
 const DAYS = 42
-const laneColor = ['#FFFFFF', '#8FD3AE', '#E8C07A']
+const laneColor = ['#f4faff', '#C9D3DD', '#7F8D9C']
 const voteText = { yes: 'Evet', no: 'Hayır', thinking: 'Düşünüyorum' } as const
 
 // Ortak plan: iki kişi + asistanın iş zaman çizelgesi, kim çevrimiçi, ortak kararlar ve sohbet
@@ -128,7 +128,7 @@ export default function Shared() {
         </div>
         {partner ? (
           <span className="presence" style={{ color: partnerOnline ? undefined : 'var(--muted)' }}>
-            <span className="dot" style={partnerOnline ? undefined : { background: '#555', boxShadow: 'none', animation: 'none' }} />
+            <span className="dot" style={partnerOnline ? undefined : { background: '#49525b', boxShadow: 'none', animation: 'none' }} />
             {partner.name} {partnerOnline ? 'şu an panelde' : 'çevrimdışı'}
           </span>
         ) : (
@@ -274,7 +274,7 @@ export default function Shared() {
 }
 
 function Lane({ who, ri, li, row, start, name }: { who: string; ri: number; li: number; row: PlanNode[]; start: string; name: string }) {
-  const color = laneColor[li] ?? '#fff'
+  const color = laneColor[li] ?? '#f4faff'
   return (
     <>
       <div className="tl-lane" style={{ gridColumn: 1 }}>
@@ -298,9 +298,9 @@ function Lane({ who, ri, li, row, start, name }: { who: string; ri: number; li: 
               title={`${n.title} · ${trDate(n.start_date)} · ${n.duration_days} gün`}
               style={{
                 position: 'absolute', left: `${(s / DAYS) * 100}%`, width: `calc(${((e - s) / DAYS) * 100}% - 3px)`,
-                borderColor: n.status === 'active' ? color : 'rgba(255,255,255,.12)',
-                background: n.status === 'done' ? 'rgba(255,255,255,.04)' : `linear-gradient(90deg, ${color}26, ${color}0a)`,
-                color: n.status === 'done' ? 'var(--muted)' : '#fff',
+                borderColor: n.status === 'active' ? color : 'rgba(218,228,240,.12)',
+                background: n.status === 'done' ? 'rgba(218,228,240,.04)' : `linear-gradient(90deg, ${color}26, ${color}0a)`,
+                color: n.status === 'done' ? 'var(--muted)' : '#f4faff',
                 textDecoration: n.status === 'done' ? 'line-through' : undefined,
               }}
             >

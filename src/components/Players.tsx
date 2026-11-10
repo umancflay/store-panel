@@ -160,11 +160,11 @@ export default function Players({ gameId }: { gameId: string }) {
         <div style={{ height: 160, marginBottom: 18 }}>
           <ResponsiveContainer>
             <BarChart data={days} margin={{ left: -14, right: 4 }}>
-              <CartesianGrid stroke="rgba(255,255,255,0.06)" strokeDasharray="5 5" vertical={false} />
-              <XAxis dataKey="date" tickFormatter={dayLabel} tick={{ fill: '#8a8a8a', fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={30} />
-              <YAxis tick={{ fill: '#8a8a8a', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={short} allowDecimals={false} />
-              <Tooltip content={<ChartTip fmt={int} />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
-              <Bar dataKey="installs" name="Kurulum" fill="#8FD3AE" radius={[3, 3, 0, 0]} />
+              <CartesianGrid stroke="rgba(218,228,240,0.06)" strokeDasharray="5 5" vertical={false} />
+              <XAxis dataKey="date" tickFormatter={dayLabel} tick={{ fill: '#7e8790', fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={30} />
+              <YAxis tick={{ fill: '#7e8790', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={short} allowDecimals={false} />
+              <Tooltip content={<ChartTip fmt={int} />} cursor={{ fill: 'rgba(218,228,240,0.04)' }} />
+              <Bar dataKey="installs" name="Kurulum" fill="#C9D3DD" radius={[3, 3, 0, 0]} />
               <Bar dataKey="uninstalls" name="Kaldırma" fill="#FF7A55" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>

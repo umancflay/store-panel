@@ -55,7 +55,7 @@ const statusText: Record<string, [string, string]> = {
   DELETED: ['Silindi', 'b-muted'],
 }
 export const platformName: Record<string, string> = { meta: 'Meta', tiktok: 'TikTok', google_ads: 'Google Ads', apple_ads: 'Apple Ads', unity_ads: 'Unity Ads' }
-const platformColor: Record<string, string> = { meta: '#3987e5', google_ads: '#E8C07A', tiktok: '#d95926', apple_ads: '#c8c8c8', unity_ads: '#8FD3AE' }
+const platformColor: Record<string, string> = { meta: '#3987e5', google_ads: '#7F8D9C', tiktok: '#d95926', apple_ads: '#bcc5ce', unity_ads: '#C9D3DD' }
 const placementName: Record<string, string> = {
   feed: 'Akış', instagram_stories: 'Hikâyeler', instagram_reels: 'Reels', instagram_explore: 'Keşfet', instagram_explore_grid_home: 'Keşfet',
   instagram_profile_feed: 'Profil akışı', facebook_reels: 'Reels', facebook_stories: 'Hikâyeler', marketplace: 'Marketplace',
@@ -234,7 +234,7 @@ export default function AdDashboard() {
       <section className="card">
         <div className="card-title">Reklam panosu</div>
         <div className="empty" style={{ whiteSpace: 'normal' }}>
-          {connected.meta || connected.google_ads ? 'Bağlı reklam hesaplarında son 60 günde gösterim alan kampanya yok. Yeni açtığın kampanya birkaç saat içinde gösterim almaya başlayınca burada görünür.' : 'Henüz bağlı reklam hesabı yok. Aşağıdaki "Reklam hesapları" bölümündeki adımları izle.'}
+          {connected.meta || connected.google_ads ? 'Bağlı reklam hesaplarında son 60 günde gösterim alan kampanya yok. Yeni açtığın kampanya birkaç saat içinde gösterim almaya başlayınca burada görünür.' : 'Henüz bağlı reklam hesabı yok. Üstteki "Hesaplar" bölümündeki adımları izle.'}
         </div>
       </section>
     )
@@ -253,7 +253,7 @@ export default function AdDashboard() {
       <div className="ad-tabs" role="tablist" aria-label="Reklam platformu">
         {['all', ...platforms].map((pl) => (
           <button key={pl} type="button" role="tab" aria-selected={plat === pl} className={`ad-tab ${plat === pl ? 'on' : ''}`} onClick={() => choosePlat(pl)}>
-            <span className="ad-dot" style={{ background: pl === 'all' ? 'var(--green)' : platformColor[pl] ?? '#888' }} />
+            <span className="ad-dot" style={{ background: pl === 'all' ? 'var(--green)' : platformColor[pl] ?? '#7c858e' }} />
             <span className="ad-tab-name">{pl === 'all' ? 'Tüm platformlar' : platformName[pl] ?? pl}</span>
             <span className="ad-tab-val">{money2(spendOf(pl === 'all' ? rows : rows.filter((r) => r.platform === pl)))}</span>
           </button>
@@ -295,11 +295,11 @@ export default function AdDashboard() {
           <div style={{ height: 220, marginTop: 10 }}>
             <ResponsiveContainer>
               <BarChart data={daily} margin={{ left: -10, right: 4, top: 6 }} barCategoryGap={2}>
-                <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
-                <XAxis dataKey="date" tickFormatter={dayLabel} tick={{ fill: '#8a8a8a', fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={24} />
-                <YAxis tick={{ fill: '#8a8a8a', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => currencySymbol() + short(v)} />
-                <Tooltip cursor={{ fill: 'rgba(255,255,255,0.04)' }} content={<Tip fmt={money2} isDate />} />
-                <Bar dataKey="spend" name="Harcama" fill="#8FD3AE" radius={[4, 4, 0, 0]} maxBarSize={22} />
+                <CartesianGrid stroke="rgba(218,228,240,0.05)" vertical={false} />
+                <XAxis dataKey="date" tickFormatter={dayLabel} tick={{ fill: '#7e8790', fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={24} />
+                <YAxis tick={{ fill: '#7e8790', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => currencySymbol() + short(v)} />
+                <Tooltip cursor={{ fill: 'rgba(218,228,240,0.04)' }} content={<Tip fmt={money2} isDate />} />
+                <Bar dataKey="spend" name="Harcama" fill="#C9D3DD" radius={[4, 4, 0, 0]} maxBarSize={22} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -310,11 +310,11 @@ export default function AdDashboard() {
           <div style={{ height: 220, marginTop: 10 }}>
             <ResponsiveContainer>
               <BarChart data={daily} margin={{ left: -18, right: 4, top: 6 }} barCategoryGap={2}>
-                <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
-                <XAxis dataKey="date" tickFormatter={dayLabel} tick={{ fill: '#8a8a8a', fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={24} />
-                <YAxis tick={{ fill: '#8a8a8a', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-                <Tooltip cursor={{ fill: 'rgba(255,255,255,0.04)' }} content={<Tip fmt={int} isDate />} />
-                <Bar dataKey="results" name={resultLabel} fill="#E8C07A" radius={[4, 4, 0, 0]} maxBarSize={22} />
+                <CartesianGrid stroke="rgba(218,228,240,0.05)" vertical={false} />
+                <XAxis dataKey="date" tickFormatter={dayLabel} tick={{ fill: '#7e8790', fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={24} />
+                <YAxis tick={{ fill: '#7e8790', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <Tooltip cursor={{ fill: 'rgba(218,228,240,0.04)' }} content={<Tip fmt={int} isDate />} />
+                <Bar dataKey="results" name={resultLabel} fill="#7F8D9C" radius={[4, 4, 0, 0]} maxBarSize={22} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -333,11 +333,11 @@ export default function AdDashboard() {
             <div style={{ height: 240 }}>
               <ResponsiveContainer>
                 <BarChart data={ages} margin={{ left: -18, right: 4, top: 6 }} barGap={2}>
-                  <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
-                  <XAxis dataKey="age" tick={{ fill: '#8a8a8a', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: '#8a8a8a', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-                  <Tooltip cursor={{ fill: 'rgba(255,255,255,0.04)' }} content={<Tip fmt={int} />} />
-                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, color: '#c8c8c8' }} />
+                  <CartesianGrid stroke="rgba(218,228,240,0.05)" vertical={false} />
+                  <XAxis dataKey="age" tick={{ fill: '#7e8790', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: '#7e8790', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <Tooltip cursor={{ fill: 'rgba(218,228,240,0.04)' }} content={<Tip fmt={int} />} />
+                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, color: '#bcc5ce' }} />
                   <Bar dataKey="Erkek" fill={MALE} radius={[4, 4, 0, 0]} maxBarSize={26} />
                   <Bar dataKey="Kadın" fill={FEMALE} radius={[4, 4, 0, 0]} maxBarSize={26} />
                 </BarChart>

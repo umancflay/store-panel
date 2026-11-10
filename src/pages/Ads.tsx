@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Users, Globe2, Wallet, Clapperboard, Image, Target, Check, X, ShieldCheck, Sparkles, Video, Lightbulb } from 'lucide-react'
 import { gameById } from '../data/sample'
 import { useData } from '../lib/data'
@@ -27,6 +28,10 @@ export default function Ads() {
   const { recs, decide } = useStore()
   const pending = recs.filter((r) => r.status === 'pending')
   const decided = recs.filter((r) => r.status !== 'pending')
+  // Sayfa üç bölüme ayrılır ki tek uzun sayfa olmasın: Pano (rakamlar), Fikir ve plan, Hesaplar (bağlantılar)
+  const [params, setParams] = useSearchParams()
+  const view = (['pano', 'plan', 'hesaplar'] as const).find((v) => v === params.get('bolum')) ?? 'pano'
+  const views: [typeof view, string][] = [['pano', 'Pano'], ['plan', `Fikir ve plan${pending.length ? ` · ${pending.length}` : ''}`], ['hesaplar', 'Hesaplar']]
 
   return (
     <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -37,6 +42,11 @@ export default function Ads() {
         <p>Platform seç, sonra oyun. Para harcayan her adım senin onayını bekler.</p>
       </div>
 
+      <div className="seg" role="tablist" aria-label="Reklam bölümü" style={{ alignSelf: 'flex-start' }}>
+        {views.map(([v, label]) => <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setParams(v === 'pano' ? {} : { bolum: v })}>{label}</button>)}
+      </div>
+
+      {view === 'pano' && <>
       <GoogleCampaigns />
 
       <AdDashboard />
@@ -45,7 +55,9 @@ export default function Ads() {
         <AdProfit />
         <BudgetGuard />
       </div>
+      </>}
 
+      {view === 'plan' && <>
       <AdTrends />
 
       <section className="card plan-hero">
@@ -121,7 +133,7 @@ export default function Ads() {
             </div>
             <div className="row"><X size={16} color="var(--orange)" /><div className="grow small"><b>Ne zaman durdur:</b> <span className="muted">{plan.budget.stopRule}</span></div></div>
             <div className="row"><Check size={16} color="var(--green)" /><div className="grow small"><b>Ne zaman büyüt:</b> <span className="muted">{plan.budget.scaleRule}</span></div></div>
-            <div className="muted small mt">Toplam test maliyeti: <b style={{ color: '#fff' }}>{money(plan.budget.daily * plan.budget.days)}</b> · harcama senin onayınla başlar</div>
+            <div className="muted small mt">Toplam test maliyeti: <b style={{ color: '#f4faff' }}>{money(plan.budget.daily * plan.budget.days)}</b> · harcama senin onayınla başlar</div>
           </section>
 
           <section className="card plan-section">
@@ -141,7 +153,7 @@ export default function Ads() {
               {plan.creatives.map((c) => (
                 <div className="inner" key={c.idea}>
                   <span className={`badge ${c.type === 'Video' ? 'b-primary' : 'b-info'}`}>{c.type === 'Video' ? <Video size={12} /> : <Image size={12} />} {c.type}</span>
-                  <p className="small" style={{ marginTop: 10, lineHeight: 1.6, color: '#d0d0d0' }}>{c.idea}</p>
+                  <p className="small" style={{ marginTop: 10, lineHeight: 1.6, color: '#c4cdd6' }}>{c.idea}</p>
                 </div>
               ))}
             </div>
@@ -184,8 +196,9 @@ export default function Ads() {
           </div>
         )}
       </section>
+      </>}
 
-      <AdConnect />
+      {view === 'hesaplar' && <AdConnect />}
     </div>
   )
 }

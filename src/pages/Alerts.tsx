@@ -82,7 +82,7 @@ function AlertCard({ alert: a }: { alert: Alert }) {
   return (
     <div className={`card alert-card ${a.level} ${a.status}`}>
       <div className="alert-top" onClick={() => setOpen(!open)}>
-        {game ? <GameLogo id={game.id} size={40} /> : <span className="game-logo" style={{ width: 40, height: 40, background: 'rgba(255,255,255,.05)' }}>⚙</span>}
+        {game ? <GameLogo id={game.id} size={40} /> : <span className="game-logo" style={{ width: 40, height: 40, background: 'rgba(218,228,240,.05)' }}>⚙</span>}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="alert-meta">
             <span className={`badge b-${a.level}`}>{levelLabel[a.level]}</span>

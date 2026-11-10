@@ -65,7 +65,7 @@ export default function GameExtras({ gameId }: { gameId: string }) {
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div>
           <div className="card-title flex" style={{ gap: 8 }}><BookOpen size={16} /> Oyun kartı</div>
-          <p className="small" style={{ margin: '8px 0 0', lineHeight: 1.55, color: '#d8d8d8' }}>
+          <p className="small" style={{ margin: '8px 0 0', lineHeight: 1.55, color: '#ccd5de' }}>
             {card?.summary || 'Henüz tanıtılmadı: reklam fikirleri ve promptlar oyunu bilmeden yazılır.'}
           </p>
         </div>

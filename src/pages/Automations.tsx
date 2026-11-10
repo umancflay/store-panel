@@ -105,7 +105,7 @@ export default function Automations() {
           {rows.length === 0 && <div className="empty">Kural yok. Veritabanı kurulumu (features.sql) başlangıç kurallarını ekler.</div>}
           {rows.map((r) => (
             <button key={r.id} type="button" className={`rule-item ${sel?.id === r.id ? 'on' : ''}`} onClick={() => setSelId(r.id)}>
-              <span className="dot" style={{ background: r.enabled ? 'var(--green)' : '#555', boxShadow: r.enabled ? '0 0 8px var(--green)' : undefined }} />
+              <span className="dot" style={{ background: r.enabled ? 'var(--green)' : '#49525b', boxShadow: r.enabled ? '0 0 8px var(--green)' : undefined }} />
               <span className="grow">
                 {r.name}
                 <small style={{ display: 'block' }}>{r.runs} kez çalıştı{r.last_run_at ? ` · son ${trDateTime(r.last_run_at)}` : ''}</small>

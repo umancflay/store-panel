@@ -21,6 +21,7 @@ import Ads from './pages/Ads'
 import Studio from './pages/Studio'
 import Live from './pages/Live'
 import Rivals from './pages/Rivals'
+import Ideas from './pages/Ideas'
 import Assistant from './pages/Assistant'
 import Settings from './pages/Settings'
 import Workspace from './pages/Workspace'
@@ -52,6 +53,7 @@ function Gate() {
             <Route path="oyunlar/:id" element={<GameDetail />} />
             <Route path="yorumlar" element={<Reviews />} />
             <Route path="rakipler" element={<Rivals />} />
+            <Route path="fikirler" element={<Ideas />} />
             <Route path="gelir" element={<Revenue />} />
             <Route path="reklamlar" element={<Ads />} />
             <Route path="studyo" element={<Studio />} />

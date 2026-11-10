@@ -16,7 +16,7 @@ import Select from '../components/Select'
 import { triggerWorkflow } from '../lib/trigger'
 
 const levelRank = { critical: 0, medium: 1, low: 2 }
-const levelColor = { critical: '#FF7A55', medium: '#E8C07A', low: '#8FD3AE' }
+const levelColor = { critical: '#FF7A55', medium: '#7F8D9C', low: '#C9D3DD' }
 const pageName = (path: string) =>
   allPages.find((i) => i.to !== '/' && path.startsWith(i.to))?.label ?? (path === '/' ? 'Ana sayfa' : 'panel')
 const dayName = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })

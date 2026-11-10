@@ -187,7 +187,7 @@ export default function Calendar() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
               {upcoming.length === 0 && <div className="muted small">Yaklaşan kayıt yok.</div>}
               {upcoming.map((it) => (
-                <button key={it.key} type="button" className="upcoming linkish" style={{ fontSize: 12, color: '#fff', textAlign: 'left' }} onClick={() => open(it)}>
+                <button key={it.key} type="button" className="upcoming linkish" style={{ fontSize: 12, color: '#f4faff', textAlign: 'left' }} onClick={() => open(it)}>
                   <span className="date-tile" style={{ borderBottom: `2px solid ${eventColor[it.kind]}` }}>
                     <b>{new Date(it.date + 'T00:00:00').getDate()}</b>
                     <small>{monthName(new Date(it.date + 'T00:00:00').getMonth()).slice(0, 3)}</small>

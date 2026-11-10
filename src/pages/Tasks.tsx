@@ -15,11 +15,11 @@ import { logActivity } from '../lib/files'
 import Select from '../components/Select'
 
 const cols: { id: TaskStatus; color: string }[] = [
-  { id: 'open', color: '#D9D9D9' },
-  { id: 'doing', color: '#E8C07A' },
-  { id: 'done', color: '#8FD3AE' },
+  { id: 'open', color: '#cdd6df' },
+  { id: 'doing', color: '#7F8D9C' },
+  { id: 'done', color: '#C9D3DD' },
 ]
-const levelColor: Record<TaskLevel, string> = { critical: '#FF7A55', medium: '#E8C07A', low: '#8FD3AE' }
+const levelColor: Record<TaskLevel, string> = { critical: '#FF7A55', medium: '#7F8D9C', low: '#C9D3DD' }
 
 // Görevler: üç sütunlu pano, sürükle-bırak, sağda düzenlenebilir detay
 export default function Tasks() {

@@ -48,13 +48,13 @@ export default function LiveGlobe({ marks, height = 300 }: { marks: GlobeMark[];
 
       // Hale ve küre
       const halo = ctx.createRadialGradient(cx, cy, r * 0.9, cx, cy, r * 1.25)
-      halo.addColorStop(0, 'rgba(255,122,60,.28)')
-      halo.addColorStop(1, 'rgba(255,122,60,0)')
+      halo.addColorStop(0, 'rgba(170,195,222,.22)')
+      halo.addColorStop(1, 'rgba(170,195,222,0)')
       ctx.fillStyle = halo
       ctx.beginPath(); ctx.arc(cx, cy, r * 1.25, 0, Math.PI * 2); ctx.fill()
       const body = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r)
-      body.addColorStop(0, '#2a2522')
-      body.addColorStop(1, '#0d0b0a')
+      body.addColorStop(0, '#1c2027')
+      body.addColorStop(1, '#08090c')
       ctx.fillStyle = body
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill()
 
@@ -62,7 +62,7 @@ export default function LiveGlobe({ marks, height = 300 }: { marks: GlobeMark[];
       for (let i = 0; i < LAND.length; i += 2) {
         const q = project(LAND[i] / 10, LAND[i + 1] / 10)
         if (!q) continue
-        ctx.fillStyle = `rgba(235,228,220,${0.15 + q.z * 0.55})`
+        ctx.fillStyle = `rgba(205,218,232,${0.15 + q.z * 0.55})`
         ctx.fillRect(q.x - 0.9, q.y - 0.9, 1.8, 1.8)
       }
 
@@ -78,11 +78,11 @@ export default function LiveGlobe({ marks, height = 300 }: { marks: GlobeMark[];
         const k = Math.sqrt(m.value / max)
         const size = 2.5 + k * 6
         const pulse = (Math.sin(now / 600 + ll[1]) + 1) / 2
-        ctx.strokeStyle = `rgba(255,140,70,${0.5 * (1 - pulse)})`
+        ctx.strokeStyle = `rgba(215,230,246,${0.5 * (1 - pulse)})`
         ctx.lineWidth = 1.5
         ctx.beginPath(); ctx.arc(q.x, q.y, size + 4 + pulse * 8, 0, Math.PI * 2); ctx.stroke()
-        ctx.fillStyle = '#ff7a3c'
-        ctx.shadowColor = '#ff7a3c'
+        ctx.fillStyle = '#eaf2fb'
+        ctx.shadowColor = '#eaf2fb'
         ctx.shadowBlur = 12
         ctx.beginPath(); ctx.arc(q.x, q.y, size, 0, Math.PI * 2); ctx.fill()
         ctx.shadowBlur = 0
@@ -91,9 +91,9 @@ export default function LiveGlobe({ marks, height = 300 }: { marks: GlobeMark[];
           const tw = ctx.measureText(m.label).width
           // Sağa sığmıyorsa noktanın soluna yaz
           const lx = q.x + size + 5 + tw + 12 > w ? q.x - size - 5 - tw - 12 : q.x + size + 5
-          ctx.fillStyle = 'rgba(15,12,10,.75)'
+          ctx.fillStyle = 'rgba(9,11,15,.78)'
           ctx.beginPath(); ctx.roundRect(lx, q.y - 10, tw + 12, 20, 6); ctx.fill()
-          ctx.fillStyle = '#fff'
+          ctx.fillStyle = '#f4faff'
           ctx.fillText(m.label, lx + 6, q.y + 4)
         }
       }

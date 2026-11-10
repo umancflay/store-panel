@@ -14,7 +14,7 @@ import GoalCard from '../components/GoalCard'
 import { EcpmGuard } from '../components/Guards'
 
 type View = 'game' | 'country' | 'format' | 'unit'
-const formatColors = ['#FFFFFF', '#8FD3AE', '#E8C07A', '#8A8A8A', '#D9D9D9']
+const formatColors = ['#f4faff', '#C9D3DD', '#7F8D9C', '#7e8790', '#cdd6df']
 const DOW = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']
 
 // eCPM %10'dan fazla düştüyse ya da fill rate %85'in altındaysa işaretle
@@ -108,22 +108,22 @@ export default function Revenue() {
 
       <div className="card">
         <div className="flex wrap" style={{ gap: 18, fontSize: 11, marginBottom: 10 }}>
-          <span className="flex muted" style={{ gap: 6 }}><span className="dot" style={{ background: '#fff' }} /> AdMob reklam</span>
-          <span className="flex muted" style={{ gap: 6 }}><span className="dot" style={{ background: '#8FD3AE' }} /> Uygulama içi satın alma {hasStore ? '' : '(mağaza bağlanınca)'}</span>
+          <span className="flex muted" style={{ gap: 6 }}><span className="dot" style={{ background: '#f4faff' }} /> AdMob reklam</span>
+          <span className="flex muted" style={{ gap: 6 }}><span className="dot" style={{ background: '#C9D3DD' }} /> Uygulama içi satın alma {hasStore ? '' : '(mağaza bağlanınca)'}</span>
         </div>
         <div style={{ height: 280 }}>
           <ResponsiveContainer>
             <AreaChart data={chart} margin={{ left: -14, right: 4, top: 6 }}>
               <defs>
-                <linearGradient id="gAd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#fff" stopOpacity={0.35} /><stop offset="100%" stopColor="#fff" stopOpacity={0} /></linearGradient>
-                <linearGradient id="gIap" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8FD3AE" stopOpacity={0.35} /><stop offset="100%" stopColor="#8FD3AE" stopOpacity={0} /></linearGradient>
+                <linearGradient id="gAd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#f4faff" stopOpacity={0.35} /><stop offset="100%" stopColor="#f4faff" stopOpacity={0} /></linearGradient>
+                <linearGradient id="gIap" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#C9D3DD" stopOpacity={0.35} /><stop offset="100%" stopColor="#C9D3DD" stopOpacity={0} /></linearGradient>
               </defs>
-              <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
-              <XAxis dataKey="date" tickFormatter={dayLabel} tick={{ fill: '#8a8a8a', fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={30} />
-              <YAxis tick={{ fill: '#8a8a8a', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => currencySymbol() + short(v)} />
+              <CartesianGrid stroke="rgba(218,228,240,0.05)" vertical={false} />
+              <XAxis dataKey="date" tickFormatter={dayLabel} tick={{ fill: '#7e8790', fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={30} />
+              <YAxis tick={{ fill: '#7e8790', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => currencySymbol() + short(v)} />
               <Tooltip content={<ChartTip fmt={money2} />} />
-              <Area type="monotone" dataKey="ad" name="AdMob" stroke="#fff" strokeWidth={1.8} fill="url(#gAd)" stackId="1" />
-              <Area type="monotone" dataKey="iap" name="Satın alma" stroke="#8FD3AE" strokeWidth={1.8} fill="url(#gIap)" stackId="1" />
+              <Area type="monotone" dataKey="ad" name="AdMob" stroke="#f4faff" strokeWidth={1.8} fill="url(#gAd)" stackId="1" />
+              <Area type="monotone" dataKey="iap" name="Satın alma" stroke="#C9D3DD" strokeWidth={1.8} fill="url(#gIap)" stackId="1" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -153,9 +153,9 @@ export default function Revenue() {
               return (
                 <div key={g.id} className="flex" style={{ gap: 16 }}>
                   <Rings size={96} rings={[
-                    { value: goal ? m.revenue / goal : 0, color: '#FFFFFF' },
-                    { value: m.rating != null ? m.rating / 5 : 0, color: '#E8C07A' },
-                    { value: m.crashRate != null ? Math.max(0, 1 - m.crashRate / (limits.crash * 2)) : 0, color: '#8FD3AE' },
+                    { value: goal ? m.revenue / goal : 0, color: '#f4faff' },
+                    { value: m.rating != null ? m.rating / 5 : 0, color: '#7F8D9C' },
+                    { value: m.crashRate != null ? Math.max(0, 1 - m.crashRate / (limits.crash * 2)) : 0, color: '#C9D3DD' },
                   ]} />
                   <div style={{ minWidth: 0, flex: 1, display: 'grid', gap: 4, fontSize: 12 }}>
                     <b style={{ fontWeight: 500 }}>{g.name}</b>
@@ -185,7 +185,7 @@ export default function Revenue() {
                       style={{
                         height: 22, borderRadius: 6,
                         background: c.v == null ? 'transparent' : `rgba(143, 211, 174, ${0.06 + 0.9 * (c.v / heat.max)})`,
-                        border: c.v == null ? '1px dashed rgba(255,255,255,.06)' : undefined,
+                        border: c.v == null ? '1px dashed rgba(218,228,240,.06)' : undefined,
                       }}
                     />
                   ))}
@@ -237,13 +237,13 @@ export default function Revenue() {
           ) : (
             <div style={{ display: 'grid', gap: 12, marginTop: 14 }}>
               <div style={{ display: 'flex', height: 10, borderRadius: 999, overflow: 'hidden', gap: 2 }}>
-                <i style={{ flex: pos, background: '#8FD3AE' }} />
-                <i style={{ flex: neu, background: '#8A8A8A' }} />
+                <i style={{ flex: pos, background: '#C9D3DD' }} />
+                <i style={{ flex: neu, background: '#7e8790' }} />
                 <i style={{ flex: neg, background: '#FF7A55' }} />
               </div>
               <div className="legend">
-                <div className="legend-row"><span className="dot" style={{ background: '#8FD3AE' }} /><span>Memnun (4–5★)</span><b>{pos}</b></div>
-                <div className="legend-row"><span className="dot" style={{ background: '#8A8A8A' }} /><span>Kararsız (3★)</span><b>{neu}</b></div>
+                <div className="legend-row"><span className="dot" style={{ background: '#C9D3DD' }} /><span>Memnun (4–5★)</span><b>{pos}</b></div>
+                <div className="legend-row"><span className="dot" style={{ background: '#7e8790' }} /><span>Kararsız (3★)</span><b>{neu}</b></div>
                 <div className="legend-row"><span className="dot" style={{ background: '#FF7A55' }} /><span>Mutsuz (1–2★)</span><b>{neg}</b></div>
               </div>
               <Link to="/yorumlar" className="linkish">Yorumlara git →</Link>

@@ -332,3 +332,10 @@ Küçük bir Unity mobil oyun stüdyosu (Voo Game Studio / Pixel Game) için tek
 - Betik v3 (`AdConnect.tsx`): tarih aralığı hesabın saat dilimine göre `BETWEEN 30 gün önce AND bugün`; ayrıca kampanya listesi (metriksiz: durum, primary_status + nedenleri, kanal, hedef, teklif, günlük bütçe, hedef CPA), reklam onay sayıları (ad_group_ad.policy_summary) ve ülke kırılımı. Her ek sorgu ayrı try içinde.
 - `supabase/phase15-ads-campaigns.sql`: `ingest_ads` (phase14 içeriği + `campaigns`/`ads` → `app_settings.ads_campaigns`[platform] = { at, items (game_id eklenmiş), ads }). Bağlantı mesajı "betik v3".
 - Panel: Reklam sayfasının başında `GoogleCampaigns` kartı: Türkçe durum ve neden açıklamaları, bütçe, hedef maliyet, bugün / 30 gün harcama-kurulum-gösterim, reklam onayları; veri 3 saatten eskiyse betik sıklığı uyarısı.
+
+## Obsidyen siyahı + buz grisi tema, sadeleştirme (10 Kasım 2026)
+- Renkler: `styles.css` ve tüm `.tsx` içindeki nötr griler obsidyen/buz tonuna çevrildi (koyular hafif mavi-siyah, açıklar buz grisi; beyaz saydam katmanlar `rgba(218,228,240,…)`). Ana vurgu `--ice` (#c9d3dd): menüde seçili simge, başlık noktaları, grafik serileri (#C9D3DD / #7F8D9C), canlı pano ve küre. Yeşil / turuncu / altın sadece durum için (iyi, kritik, uyarı); CANLI noktası kırmızı.
+- Varsayılan görünüm artık fotoğrafsız "Obsidyen" (`background.ts`: DEFAULT `none`, anahtar `ui-bg2`, kayıtlarda `v: 2`). Eski fotoğraf seçimleri bir kez sıfırlanır; Ayarlar › Görünüm'den fotoğraf yine seçilebilir (cam tema da obsidyen tonunda kararır).
+- Ana sayfa: karşılama yazısı küçüldü, tam ekran boşluk kalktı; canlı para şeridi ilk ekranda.
+- Reklam sayfası üç bölüm (`?bolum=`): Pano (kampanyalar, rakamlar, kâr, bütçe bekçisi) · Fikir ve plan (trendler, Claude planı, onay bekleyenler) · Hesaplar (bağlantılar, Google Ads betiği).
+- Oyunlar › yeni "Fikirler" sekmesi (`#/fikirler`, `pages/Ideas.tsx`): oyun fikirleri + popüler oyunlar. Rakipler sayfasında sadece arama sırası ve rakipler kaldı.

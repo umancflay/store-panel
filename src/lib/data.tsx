@@ -104,7 +104,7 @@ const DataContext = createContext<DataState>(sample)
 // Yüklenen ham veri (gizli oyunlar dahil); ekrana gitmeden önce gizli oyunlar süzülür
 type Raw = Omit<DataState, 'reload' | 'setGameHidden' | 'allGames' | 'currency' | 'setCurrencyPref'>
 
-const colors = ['#FFFFFF', '#8FD3AE', '#E8C07A', '#D9D9D9', '#FF7A55', '#9A9A9A', '#BFE6CF', '#F2D9A8']
+const colors = ['#f4faff', '#C9D3DD', '#7F8D9C', '#cdd6df', '#FF7A55', '#8e97a0', '#BFE6CF', '#F2D9A8']
 
 export const formatLabels: Record<string, string> = {
   banner: 'Banner',

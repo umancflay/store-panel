@@ -15,7 +15,7 @@ const H = 104
 const GX = 250
 const GY = 132
 const statusText: Record<NodeStatus, string> = { wait: 'Bekliyor', active: 'Devam ediyor', done: 'Bitti' }
-const tickColor: Record<NodeStatus, string> = { wait: 'rgba(255,255,255,.10)', active: '#8FD3AE', done: 'rgba(143,211,174,.45)' }
+const tickColor: Record<NodeStatus, string> = { wait: 'rgba(218,228,240,.10)', active: '#C9D3DD', done: 'rgba(143,211,174,.45)' }
 const templates = [
   { title: 'Tasarım', sub: 'Tasarım dokümanı', days: 3 },
   { title: 'Kod', sub: 'Unity · kod', days: 5 },
@@ -226,7 +226,7 @@ export default function Plan() {
                           const ok = dep?.status === 'done'
                           return (
                             <path key={`${d}-${n.id}`} d={`M${x1} ${y1} C${x1 + 40} ${y1} ${x2 - 40} ${y2} ${x2} ${y2}`} fill="none"
-                              stroke={ok ? '#8FD3AE' : 'rgba(255,255,255,.28)'} strokeWidth={ok ? 1.6 : 1.2} strokeDasharray={ok ? undefined : '4 4'} />
+                              stroke={ok ? '#C9D3DD' : 'rgba(218,228,240,.28)'} strokeWidth={ok ? 1.6 : 1.2} strokeDasharray={ok ? undefined : '4 4'} />
                           )
                         }),
                       )}

@@ -11,9 +11,9 @@ import LiveGlobe from './LiveGlobe'
 // kitle (Meta yaş-cinsiyet; yoksa reklam türleri) ve oyun başına gelir halkaları. Sadece gerçek veri; yoksa kart gizlenir.
 
 const LIVE_MS = 60_000
-const ORANGE = '#ff7a3c'
-const AMBER = '#f5b546'
-const RING = ['#ff7a3c', '#f5b546', '#f3efe9', '#c98a5e', '#8c8784', '#5c5755']
+const ORANGE = '#d5e1ee'
+const AMBER = '#8496a9'
+const RING = ['#eaf2fb', '#b9c6d3', '#8d9baa', '#66727f', '#4a545f', '#343c45']
 
 type LiveRow = { country: string; game_id: string; revenue: number; revenue_try: number | null; impressions: number }
 type AgeRow = { age: string; women: number; men: number }
@@ -232,7 +232,7 @@ export default function LiveDashboard({ compact = false }: { compact?: boolean }
                   const len = 2 * Math.PI * r
                   return (
                     <g key={g.id}>
-                      <circle cx="100" cy="100" r={r} fill="none" stroke="rgba(255,255,255,.06)" strokeWidth="7" />
+                      <circle cx="100" cy="100" r={r} fill="none" stroke="rgba(218,228,240,.06)" strokeWidth="7" />
                       <circle cx="100" cy="100" r={r} fill="none" stroke={RING[i]} strokeWidth="7" strokeLinecap="round"
                         strokeDasharray={`${(g.share / 100) * len} ${len}`} transform="rotate(-90 100 100)" className="ring-arc" />
                     </g>

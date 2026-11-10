@@ -70,7 +70,7 @@ function StoreVerdict({ b }: { b: StoreBuild }) {
     : risky
       ? { tone: 'warn', title: `${store}: onaylanabilir, risk var`, text: 'Sarı maddelere göz at' }
       : { tone: 'ok', title: `${store}: onaylanmaya hazır`, text: 'Bilinen bir ret sebebi yok' })
-  const icon = { ok: <CheckCircle2 size={18} color="var(--green)" />, warn: <AlertTriangle size={18} color="#E8C07A" />, bad: <XCircle size={18} color="var(--orange)" /> }
+  const icon = { ok: <CheckCircle2 size={18} color="var(--green)" />, warn: <AlertTriangle size={18} color="#7F8D9C" />, bad: <XCircle size={18} color="var(--orange)" /> }
   return (
     <div className="verdicts" aria-label="Mağaza incelemesi tahmini">
       {tiles.map((t) => (
