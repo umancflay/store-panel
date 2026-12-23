@@ -7,7 +7,8 @@ import { useRows, trDate } from '../lib/rows'
 import { demoTasks } from '../data/demo'
 import { levelLabel, taskCode, type Task, type TaskLevel } from '../lib/types'
 import { byDay, periodRows, totals } from '../lib/metrics'
-import { change, int, money, platformLabel } from '../lib/format'
+import { totalDownloads } from '../lib/downloads'
+import { change, int, money, orDash, platformLabel } from '../lib/format'
 import { computeSignals, levelColor, levelText, type Signal } from '../lib/signals'
 import { Donut, GameLogo, SampleBanner, StatCard } from '../components/ui'
 import Needs from '../components/Needs'
@@ -174,8 +175,8 @@ export default function Komuta() {
                 </div>
                 <div className="gcard-stats">
                   <div>
-                    <span>{f.game.installs != null ? 'Toplam indirme' : 'İndirme · 7 gün'}</span>
-                    <b title={f.game.installsLabel ?? ''}>{f.game.installs != null ? int(f.game.installs) : f.downloads > 0 ? int(f.downloads) : '—'}</b>
+                    <span>Toplam indirme</span>
+                    <b>{orDash(totalDownloads(f.game.installs, f.game.iosDownloads, { android: totals(periodRows(daily, 7, (r) => r.gameId === f.game.id && r.platform === 'android').cur).downloads, ios: totals(periodRows(daily, 7, (r) => r.gameId === f.game.id && r.platform === 'ios').cur).downloads }), int)}</b>
                   </div>
                   <div>
                     <span>Gelir · 7 gün</span>

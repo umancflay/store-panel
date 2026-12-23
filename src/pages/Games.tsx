@@ -7,6 +7,7 @@ import { gameById, type Platform } from '../data/sample'
 import Needs from '../components/Needs'
 import Players from '../components/Players'
 import { useData } from '../lib/data'
+import { totalDownloads } from '../lib/downloads'
 import { useStore } from '../lib/store'
 import { byDay, limits, periodRows, totals, type Range } from '../lib/metrics'
 import { change, currencySymbol, dayLabel, int, money, money2, orDash, pct, platformLabel, short } from '../lib/format'
@@ -40,6 +41,8 @@ export function GamesList() {
           const p = totals(prev.filter((r) => r.gameId === g.id))
           const spark = byDay(cur.filter((r) => r.gameId === g.id))
           const d = change(t.revenue, p.revenue)
+          const recent = (pl: Platform) => (showStore ? totals(cur.filter((r) => r.gameId === g.id && r.platform === pl)).downloads : 0)
+          const all = totalDownloads(g.installs, g.iosDownloads, { android: recent('android'), ios: recent('ios') })
           return (
             <Link to={'/oyunlar/' + g.id} key={g.id} className="card fade-in" style={{ display: 'block', transition: 'transform .2s' }}
               onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-3px)')}
@@ -81,7 +84,7 @@ export function GamesList() {
               </div>
               <div className="grid g-3" style={{ gap: 10 }}>
                 <div><div className="muted small">30 gün gelir</div><b>{money(t.revenue)}</b> <span className={d >= 0 ? 'up small' : 'down small'}>{d >= 0 ? '+' : ''}{d.toFixed(0)}%</span></div>
-                <div><div className="muted small">Toplam indirme</div><b title={g.installsLabel ?? ''}>{g.installs != null ? short(g.installs) : showStore && t.downloads ? short(t.downloads) : '—'}</b></div>
+                <div><div className="muted small">Toplam indirme</div><b title={all != null ? `${int(all)} · Google Play + App Store` : ''}>{all != null ? short(all) : '—'}</b></div>
                 <div><div className="muted small">Çökme</div><b className={t.crashRate != null && t.crashRate > limits.crash ? 'bad' : ''}>{orDash(t.crashRate, (v) => pct(v, 2))}</b></div>
               </div>
             </Link>
@@ -113,6 +116,10 @@ export function GameDetail() {
   const showStore = demo || hasStore
   const na = (v: string) => (showStore ? v : '—')
   const p2 = (v: number) => pct(v, 2)
+  const recent = (pl: Platform) => (showStore ? totals(cur.filter((r) => r.platform === pl)).downloads : 0)
+  const all = totalDownloads(game.installs, game.iosDownloads, { android: recent('android'), ios: recent('ios') }, platform)
+  // İki mağaza da varsa toplamın nereden geldiği kartın altında yazar
+  const split = platform === 'all' && game.installs != null && game.iosDownloads ? `Android ${int(game.installs)} · iOS ${int(game.iosDownloads)}` : null
   const hasVitals = chart.some((d) => d.crash != null || d.anr != null)
 
   return (
@@ -139,9 +146,9 @@ export function GameDetail() {
         <StatCard label="Gelir" value={t.revenue} format={money} delta={change(t.revenue, p.revenue)} icon={<Wallet size={20} />} />
         <StatCard
           label="Toplam indirme"
-          value={game.installs ?? (showStore && t.downloads ? t.downloads : null)}
+          value={all}
           format={int}
-          note={t.downloads > 0 ? `+${int(t.downloads)} bu dönem` : game.installsLabel ? `Play: ${game.installsLabel}` : undefined}
+          note={split ?? (t.downloads > 0 ? `+${int(t.downloads)} bu dönem` : undefined)}
           icon={<Download size={20} />}
         />
         <StatCard label="Puan" value={t.rating} format={(v) => v.toFixed(2).replace('.', ',')} icon={<Star size={20} />} color="#7F8D9C" />

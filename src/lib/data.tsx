@@ -130,8 +130,21 @@ const numOrNull = (v: unknown) => (v == null ? null : Number(v))
 const ecpm = (rev: number, imp: number) => (imp ? (rev / imp) * 1000 : 0)
 const fill = (m: number, r: number) => (r ? (m / r) * 100 : 0)
 
+// App Store toplam sayaç vermez: tüm günlük iOS satırları toplanır (sunucu tek seferde en çok 1000 satır döner)
+async function loadIosTotals() {
+  const totals = new Map<string, number>()
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase!.from('store_daily').select('game_id,downloads')
+      .eq('platform', 'ios').gt('downloads', 0).order('date').order('game_id').range(from, from + 999)
+    if (error) return null
+    for (const r of data) totals.set(r.game_id as string, (totals.get(r.game_id as string) ?? 0) + Number(r.downloads))
+    if (data.length < 1000) return totals
+  }
+}
+
 async function loadLive(): Promise<Raw> {
   const db = supabase!
+  const iosTotalsPromise = loadIosTotals()
   const cur = { from: isoDay(30), to: isoDay(1) }
   const prev = { from: isoDay(60), to: isoDay(31) }
 
@@ -167,6 +180,7 @@ async function loadLive(): Promise<Raw> {
   const connections = (conns.data ?? []) as Connection[]
   const connected = Object.fromEntries(connections.map((c) => [c.source, c.status === 'connected']))
 
+  const iosTotals = await iosTotalsPromise
   const games: Game[] = ((gamesRes.data ?? []) as Row[]).map((g, i) => ({
     id: g.id as string,
     name: g.name as string,
@@ -178,6 +192,7 @@ async function loadLive(): Promise<Raw> {
     icon: (g.icon_url as string) ?? null,
     installs: g.installs == null ? null : Number(g.installs),
     installsLabel: (g.installs_label as string) ?? null,
+    iosDownloads: iosTotals ? iosTotals.get(g.id as string) ?? 0 : null,
   }))
 
   // AdMob ve mağaza verisini gün/oyun/platform bazında birleştir.
