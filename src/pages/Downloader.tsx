@@ -76,7 +76,7 @@ export default function Downloader() {
           {state === 'off' && (
             <>
               <p className="muted small" style={{ lineHeight: 1.7 }}>
-                Bilgisayarında panel klasöründeki <b>Voo-Indirici.cmd</b> dosyasına çift tıkla ve açılan pencereyi kapatma.
+                İndirici Windows açılınca kendiliğinden başlar; kapalı görünüyorsa bilgisayarı yeniden başlat ya da panel klasöründeki <b>Voo-Indirici.cmd</b> dosyasına çift tıkla.
                 Tarayıcı “yerel ağa erişim” izni sorarsa izin ver. Telefonda çalışmaz.
               </p>
               <button type="button" className="btn" onClick={check}><RefreshCw size={13} /> Tekrar dene</button>
