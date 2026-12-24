@@ -420,6 +420,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const latest = days.length ? state.fx[days[days.length - 1]] : 0
     const shown: Currency = currency === 'TRY' && latest ? 'TRY' : 'USD'
     setCurrency(shown)
+    // Oyun adı/logosu aramaları ilk çizimde de dolu listeyi görsün (effect'te yapılınca sayfa boş kalıyordu)
+    setGames(state.games)
     const rate = (date?: string) => (shown === 'USD' ? 1 : (date && state.fx[date]) || latest)
     const conv = (r: DailyRow) => (shown === 'USD' ? r : { ...r, adRevenue: r.adRevenueTry ?? r.adRevenue * rate(r.date), iapRevenue: r.iapRevenue * rate(r.date) })
     const k = rate()
@@ -440,8 +442,6 @@ export function DataProvider({ children }: { children: ReactNode }) {
       adPlans: state.adPlans.filter((p) => keep(p.gameId)).map((p) => (k === 1 ? p : { ...p, budget: { ...p.budget, daily: p.budget.daily * k } })),
     }
   }, [state, currency])
-
-  useEffect(() => setGames(view.allGames), [view.allGames])
 
   const setGameHidden = async (id: string, hidden: boolean) => {
     setState((s) => ({ ...s, games: s.games.map((g) => (g.id === id ? { ...g, hidden } : g)) }))

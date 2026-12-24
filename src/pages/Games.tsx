@@ -100,12 +100,13 @@ export function GameDetail() {
   const game = gameById(id)
   const [range, setRange] = useState<Range>(30)
   const [platform, setPlatform] = useState<'all' | Platform>('all')
-  const { daily, demo, connected, hasStore, reviews, builds } = useData()
+  const { daily, demo, connected, hasStore, reviews, builds, loading } = useData()
 
   const filter = useMemo(() => (r: { gameId: string; platform: Platform }) => r.gameId === id && (platform === 'all' || r.platform === platform), [id, platform])
   const { cur, prev } = useMemo(() => periodRows(daily, range, filter), [daily, range, filter])
   const chart = useMemo(() => byDay(periodRows(daily, 30, filter).cur), [daily, filter])
 
+  if (!game && loading) return <div className="card empty">Yükleniyor…</div>
   if (!game) return <div className="card empty">Oyun bulunamadı. <Link to="/oyunlar" className="up">Oyunlara dön</Link></div>
 
   const t = totals(cur)
