@@ -358,6 +358,7 @@ export interface Review {
   title?: string | null
   reply?: string | null
   draft?: string | null
+  queued?: boolean // onaylandı, gönderilmeyi bekliyor
 }
 
 export const reviews: Review[] = [

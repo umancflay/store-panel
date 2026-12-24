@@ -13,7 +13,7 @@ import { gameLinker } from './games.mjs'
 export const playReady = Boolean(process.env.GOOGLE_PLAY_SA_JSON)
 
 const REPORTING = 'https://playdeveloperreporting.googleapis.com/v1beta1'
-const PUBLISHER = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications'
+export const PUBLISHER = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications'
 const b64url = (b) => Buffer.from(b).toString('base64url')
 
 let token = null
@@ -48,7 +48,7 @@ export async function saToken() {
   return (token = json.access_token)
 }
 
-async function api(url, { method = 'GET', body, raw = false } = {}) {
+export async function api(url, { method = 'GET', body, raw = false } = {}) {
   const res = await fetch(url, {
     method,
     headers: { Authorization: `Bearer ${await saToken()}`, 'Content-Type': 'application/json' },

@@ -24,10 +24,12 @@ function jwt() {
   return `${head}.${body}.${sig}`
 }
 
-export async function api(path, { raw = false, allow404 = false } = {}) {
+export async function api(path, { raw = false, allow404 = false, method = 'GET', body } = {}) {
   const call = () =>
     fetch(path.startsWith('http') ? path : `${API}${path}`, {
-      headers: { Authorization: `Bearer ${jwt()}`, Accept: raw ? 'application/a-gzip' : 'application/json' },
+      method,
+      headers: { Authorization: `Bearer ${jwt()}`, Accept: raw ? 'application/a-gzip' : 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
     })
   let res = await call()
   // Apple ara sıra geçerli anahtarı da 401 ile reddediyor; birkaç saniye sonra bir kez daha dene

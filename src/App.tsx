@@ -1,3 +1,4 @@
+import Downloader from './pages/Downloader'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { AuthProvider, useAuth } from './lib/auth'
@@ -59,6 +60,7 @@ function Gate() {
             <Route path="studyo" element={<Studio />} />
             <Route path="asistan" element={<Assistant />} />
             <Route path="yayin" element={<Expert />} />
+            <Route path="indirici" element={<Downloader />} />
             <Route path="surum" element={<Navigate to="/yayin?tab=surum" replace />} />
             <Route path="ayarlar" element={<Settings />} />
             <Route path="*" element={<Navigate to="/" replace />} />

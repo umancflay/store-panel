@@ -6,7 +6,8 @@ import { useStore } from '../lib/store'
 import { useData } from '../lib/data'
 import { GameChip, SampleBanner, Stars } from '../components/ui'
 import Needs from '../components/Needs'
-import { useInsight } from '../lib/rows'
+import { useInsight, useSetting } from '../lib/rows'
+import { supabase } from '../lib/supabase'
 import Select from '../components/Select'
 
 type Cluster = { title: string; count: number; category: ReviewCategory; hint: string; game_id: string | null }
@@ -41,6 +42,8 @@ export default function Reviews() {
   return (
     <>
       <SampleBanner />
+
+      <AutoReply />
 
       {clusters.length > 0 ? (
         <section className="card">
@@ -112,11 +115,50 @@ export default function Reviews() {
   )
 }
 
+// Otomatik cevap: açıkken Claude'un taslakları onay beklemeden mağazada yayınlanır (scripts/replies.mjs)
+function AutoReply() {
+  const { toast } = useStore()
+  const [auto, save] = useSetting('auto_reply', { enabled: false, minRating: 4 })
+  const set = (v: typeof auto) => save(v).catch((e) => toast('Kaydedilemedi: ' + e.message, 'warn'))
+  return (
+    <section className="card">
+      <div className="flex between wrap" style={{ gap: 12 }}>
+        <div>
+          <div className="card-title flex"><MessageCircleReply size={18} /> Otomatik cevap</div>
+          <div className="card-sub">
+            {auto.enabled
+              ? 'Açık: Claude’un yazdığı cevaplar sana sorulmadan mağazada herkese açık yayınlanır. Bekleyen taslaklar da gider.'
+              : 'Kapalı: cevaplar taslak olarak bekler, sen onaylayınca gider.'}
+          </div>
+        </div>
+        <div className="flex wrap">
+          <Select className="select" value={auto.minRating} onChange={(e) => set({ ...auto, minRating: +e.target.value })}>
+            <option value={4}>Sadece 4-5 yıldız</option>
+            <option value={1}>Tüm yorumlar</option>
+          </Select>
+          <button type="button" className={`btn ${auto.enabled ? '' : 'btn-primary'}`} onClick={() => set({ ...auto, enabled: !auto.enabled })}>
+            {auto.enabled ? 'Kapat' : 'Aç'}
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function ReviewItem({ r, canDraft }: { r: Review; canDraft: boolean }) {
   const { toast } = useStore()
   const [draft, setDraft] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [saved, setSaved] = useState(r.draft ?? null)
+  const [queued, setQueued] = useState(r.queued ?? false)
+
+  const approve = async () => {
+    const { error } = await supabase!.from('reviews').update({ reply_status: 'approved', reply_draft: saved }).eq('id', r.id)
+    setConfirming(false)
+    if (error) return toast('Onaylanamadı: ' + error.message, 'warn')
+    setQueued(true)
+    toast('Onaylandı. Bir sonraki veri güncellemesinde mağazaya gider.')
+  }
 
   const copy = async () => {
     await navigator.clipboard.writeText(saved ?? '').catch(() => {})
@@ -141,13 +183,21 @@ function ReviewItem({ r, canDraft }: { r: Review; canDraft: boolean }) {
         </div>
       )}
 
-      {!canDraft && saved && !r.reply && (
+      {!canDraft && saved !== null && !r.reply && (
         <div className="draft">
-          <span className="ai-tag" style={{ justifySelf: 'start' }}><Sparkles size={12} /> Claude taslağı · mağazaya gönderilmedi</span>
-          <textarea value={saved} onChange={(e) => setSaved(e.target.value)} />
+          <span className="ai-tag" style={{ justifySelf: 'start' }}><Sparkles size={12} /> {queued ? 'Onaylandı · gönderilmeyi bekliyor' : 'Claude taslağı · mağazaya gönderilmedi'}</span>
+          <textarea value={saved} readOnly={queued} onChange={(e) => setSaved(e.target.value)} />
           <div className="flex wrap">
-            <button className="btn btn-primary" onClick={copy}><Copy size={14} /> Kopyala</button>
-            <span className="muted small">Mağazaya tek tıkla gönderme 7. aşamada, senin onayınla gelecek.</span>
+            {!queued && (confirming ? (
+              <>
+                <span className="small" style={{ fontWeight: 700 }}>Bu cevap mağazada herkese açık yayınlanacak. Emin misin?</span>
+                <button className="btn btn-green" onClick={approve}><Send size={14} /> Evet, gönder</button>
+                <button className="btn" onClick={() => setConfirming(false)}>Vazgeç</button>
+              </>
+            ) : (
+              <button className="btn btn-primary" disabled={!saved.trim()} onClick={() => setConfirming(true)}><Send size={14} /> Onayla ve gönder</button>
+            ))}
+            <button className="btn" onClick={copy}><Copy size={14} /> Kopyala</button>
           </div>
         </div>
       )}

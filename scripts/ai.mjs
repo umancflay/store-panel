@@ -5,7 +5,7 @@
 //   - Günlük özet            → ai_insights (kind: daily_summary)
 //   - Uyarılara çözüm adımı  → alerts.how_to_fix (ve bulunamadıysa son tarih)
 //   - Yorumları gruplama     → reviews.ai_category, ai_insights (kind: review_clusters)
-//   - Cevap taslağı          → reviews.reply_draft (mağazaya GÖNDERİLMEZ, panelde onayını bekler)
+//   - Cevap taslağı          → reviews.reply_draft (onaylanınca ya da otomatik cevap açıksa replies.mjs gönderir)
 //   - Bekleyen sorular       → assistant_questions.answer
 //   - Görev önerisi          → tasks.advice
 //
@@ -176,7 +176,7 @@ function buildPrompt(ctx, want) {
   if (want.summary) parts.push('- summary: Günün özeti. headline tek cümle; bullets en fazla 4 madde (en önemli değişiklikler, rakamlarla); focus: bugün ilk yapılacak tek iş.')
   else parts.push('- summary: istenmiyor; headline, focus boş metin, bullets boş liste olsun.')
   if (want.alerts) parts.push('- alerts: "alerts" listesindeki HER uyarı için 3-6 adımlık "nasıl düzeltilir" (steps). Unity projesinde yapılacak adımları "Unity: " ile başlat. Uyarıda son tarih yazıyorsa ama deadline boşsa YYYY-AA-GG olarak deadline ver, yoksa boş metin.')
-  if (want.reviews) parts.push('- reviews: "reviews" listesinde needs=true olan HER yorum için kategori (crash, bug, ads, performance, suggestion, praise) ve reply_draft: yorumun dilinde, 2-3 cümlelik nazik bir mağaza cevabı taslağı (övgüye kısa teşekkür; yapılmamış bir düzeltmeyi yapılmış gibi anlatma). Yorum anlamsızsa reply_draft boş metin.\n- clusters: "reviews" listesindeki TÜM yorumlara bakıp en sık tekrar eden en fazla 5 konu. count o konudaki yorum sayısı, hint: ne yapılmalı (tek cümle), game_id: konu tek bir oyuna aitse onun game_id değeri, değilse boş metin.')
+  if (want.reviews) parts.push('- reviews: "reviews" listesinde needs=true olan HER yorum için kategori (crash, bug, ads, performance, suggestion, praise) ve reply_draft: yorumun dilinde, 2-3 cümlelik, en fazla 300 karakterlik nazik bir mağaza cevabı taslağı; link ve e-posta yazma (övgüye kısa teşekkür; yapılmamış bir düzeltmeyi yapılmış gibi anlatma). Yorum anlamsızsa reply_draft boş metin.\n- clusters: "reviews" listesindeki TÜM yorumlara bakıp en sık tekrar eden en fazla 5 konu. count o konudaki yorum sayısı, hint: ne yapılmalı (tek cümle), game_id: konu tek bir oyuna aitse onun game_id değeri, değilse boş metin.')
   if (want.answers) parts.push('- answers: "questions" listesindeki HER soruyu verilerle cevapla. Önce net cevap (1 cümle), sonra rakamlarla gerekçe, gerekiyorsa "Şimdi yap:" ile başlayan 1-3 somut adım. En fazla 8 cümle. "gecmis_sohbet" önceki soru-cevaplardır; soru onlara atıfsa bağlamı oradan al. Reklam sorularında "reklam" (kampanyalar), "reklam_trendleri" ve "reklam_planlari", yayın sorularında "yayin_uzmani" verisini kullan.')
   if (want.tasks) parts.push('- tasks: "tasks" listesindeki HER görev için 1-3 cümlelik somut öneri (advice).')
   parts.push('', 'Veri (JSON):', JSON.stringify(ctx))
@@ -316,7 +316,7 @@ export async function runAi({ light = false, questionsOnly = false } = {}) {
     if (!reviewIds.has(r.id) || !CATEGORIES.includes(r.category)) continue
     const orig = reviews.find((x) => x.id === r.id)
     const patch = { ai_category: r.category }
-    // Taslak sadece cevaplanmamış yorumlara; mağazaya gönderilmez, panelde onayını bekler
+    // Taslak sadece cevaplanmamış yorumlara; göndermeye replies.mjs karar verir
     if (r.reply_draft && !orig.store_reply && orig.reply_status === 'none') {
       patch.reply_draft = cut(r.reply_draft, 1000)
       patch.reply_status = 'draft'

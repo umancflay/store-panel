@@ -17,6 +17,7 @@ import { applyRules } from './rules.mjs'
 import { applyGoals } from './goals.mjs'
 import { collectGmail } from './gmail.mjs'
 import { runAi, aiReady } from './ai.mjs'
+import { sendReplies } from './replies.mjs'
 import { needsAdPlans, runAdPlans } from './adplans.mjs'
 import { flushOutbox, notifyCritical, notifyDaily, pushReady } from './push.mjs'
 import { needsWorkPlan, runWorkPlan } from './workplan.mjs'
@@ -77,6 +78,8 @@ if (job === 'daily' || job === 'manual' || light) {
   if (!light) await step('Reklam dersleri', null, true, updateAdLessons, { soft: true })
   // Claude sadece öneri yazar (özet, çözüm adımı, cevap taslağı); hiçbir şeyi uygulamaz
   await step('Claude analizi', 'claude', aiReady, () => runAi({ light }), { soft: true })
+  // Onaylanan (ve otomatik cevap açıksa uygun) yorum cevapları mağazaya gider
+  await step('Yorum cevapları', null, playReady || appStoreReady, sendReplies, { soft: true })
   await step('Telefon bildirimi', 'push', pushReady, notifyCritical)
   if (job === 'daily') await step('Günün özeti bildirimi', null, pushReady, notifyDaily)
   if (job === 'daily' && (await weeklyDue().catch(() => false))) await step('Haftalık rapor', 'claude', aiReady, runWeekly, { soft: true })
