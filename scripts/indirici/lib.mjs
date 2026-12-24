@@ -17,7 +17,8 @@ export const allowedOrigin = (origin) => origin === PANEL || /^http:\/\/localhos
 export function ytdlpArgs(url, type, binDir, outDir) {
   const format = type === 'ses'
     ? ['-x', '--audio-format', 'mp3', '--audio-quality', '0']
-    : ['-f', 'bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b', '--merge-output-format', 'mp4']
+    // H.264 her oynatıcıda ve video programında açılır (AV1/VP9 açılmayabiliyor)
+    : ['-f', 'bv*+ba/b', '-S', 'vcodec:h264,res,acodec:m4a', '--merge-output-format', 'mp4']
   return [
     '--ignore-config', '--no-playlist', '--windows-filenames', '--newline', '--progress', '--encoding', 'utf-8',
     '--js-runtimes', 'node', ...(binDir ? ['--ffmpeg-location', binDir] : []),
