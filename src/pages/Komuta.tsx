@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useData, usePeople } from '../lib/data'
 import { useStore } from '../lib/store'
 import { useRows, trDate } from '../lib/rows'
 import { demoTasks } from '../data/demo'
-import { levelLabel, taskCode, type Task, type TaskLevel } from '../lib/types'
+import { taskCode, type Task, type TaskLevel } from '../lib/types'
 import { byDay, periodRows, totals } from '../lib/metrics'
 import { totalDownloads } from '../lib/downloads'
 import { change, int, money, orDash, platformLabel } from '../lib/format'
@@ -15,8 +15,6 @@ import Needs from '../components/Needs'
 
 const taskLevel: Record<Signal['level'], TaskLevel> = { k: 'critical', d: 'medium', n: 'low' }
 const rank: Record<Signal['level'], number> = { k: 0, d: 1, n: 2 }
-const levelDot: Record<TaskLevel, string> = { critical: '#FF7A55', medium: '#7F8D9C', low: '#C9D3DD' }
-const taskRank: Record<TaskLevel, number> = { critical: 0, medium: 1, low: 2 }
 
 // Komuta merkezi: günün rakamları + her oyunun sinyal → değerlendirme → aksiyon akışı
 export default function Komuta() {
@@ -33,8 +31,6 @@ export default function Komuta() {
   const flows = useMemo(() => computeSignals(games, daily, alerts, builds), [games, daily, alerts, builds])
   const all = flows.flatMap((f) => f.signals)
   const count = (l: Signal['level']) => all.filter((s) => s.level === l).length
-  const open = tasks.filter((x) => x.status !== 'done').sort((a, b) =>
-    taskRank[a.level] - taskRank[b.level] || (a.due_date ?? '9999-12-31').localeCompare(b.due_date ?? '9999-12-31'))
   const latestMetricDate = daily.reduce((latest, row) => row.date > latest ? row.date : latest, '')
   const taskBySource = new Map(tasks.filter((x) => x.source).map((x) => [x.source!, x]))
 
@@ -76,40 +72,13 @@ export default function Komuta() {
 
       {!connected.admob && !loading && <Needs source="admob" />}
 
-      <div className="grid g-4">
+      <div className="grid g-3">
         <StatCard label="Gelir · 7 gün" value={t.revenue} format={money} delta={change(t.revenue, p.revenue)} spark={days.map((d) => d.ad + d.iap)} />
         <StatCard label="İndirme · 7 gün" value={hasStore && t.downloads > 0 ? t.downloads : null} format={int} delta={change(t.downloads, p.downloads)} spark={hasStore ? days.map((d) => d.downloads) : undefined} />
-        <StatCard label="Açık görev" value={open.length} format={int} note={`${open.filter((x) => x.level === 'critical').length} kritik`} />
         <StatCard label="Kritik sinyal" value={count('k')} format={int} note={`${count('d')} dikkat`} />
       </div>
 
-      <div className="grid g-3">
-        <div className="card">
-          <div className="card-head">
-            <div>
-              <div className="card-title">Açık görevler</div>
-              <div className="card-sub">Önce önem seviyesi, aynı seviyede yakın son tarih</div>
-            </div>
-            <Link to="/gorevler" className="btn sm">Tümü <ArrowRight size={13} /></Link>
-          </div>
-          {open.length === 0 ? (
-            <div className="empty">Açık görev yok. Aşağıdaki sinyallerden görev oluşturabilirsin.</div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {open.slice(0, 5).map((x) => (
-                <Link key={x.id} to={`/gorevler?id=${x.id}`} className="row" style={{ gap: 10 }}>
-                  <span className="dot" style={{ background: levelDot[x.level] }} />
-                  <span className="grow" style={{ minWidth: 0 }}>
-                    <span style={{ display: 'block', fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.title}</span>
-                    <span className="muted" style={{ fontSize: 10 }}>{taskCode(x.id)} · {levelLabel[x.level]}</span>
-                  </span>
-                  <span className="muted small">{x.due_date ? trDate(x.due_date) : ''}</span>
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-
+      <div className="grid g-2">
         <div className="card">
           <div className="card-title">Gelir kaynakları</div>
           <div className="card-sub">Son 30 gün</div>

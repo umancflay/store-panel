@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   Home, Radar, Bot, KanbanSquare, Network, Users, Workflow, NotebookPen, CalendarDays, Wallet, Megaphone,
   BellRing, Gamepad2, MessageSquareText, LayoutDashboard, FolderOpen, Settings, RefreshCw, LogOut, Menu, X, CheckCircle2, AlertTriangle, Info, ChevronDown, Search, Rocket, Clapperboard, Activity,
-  Swords, Lightbulb,
+  Swords, Lightbulb, Briefcase, ArrowLeft,
 } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { useStore } from '../lib/store'
@@ -14,7 +14,9 @@ import { Brand, initials } from './ui'
 import { usePresenceTracker } from '../lib/presence'
 import { useBackground } from '../lib/background'
 
-// Menü grupları: günlük bakış, ekip ve mağaza/gelir. Benzer sayfalar tek menü öğesinde sekme olarak durur.
+// Menü grupları: günlük bakış, mağaza/gelir ve ayrı duran çalışma modu. Benzer sayfalar tek menü öğesinde sekme olarak durur.
+// Çalışma modu sayfaları (görev, plan, belge) normal panelde görünmez; hangi modda olunduğunu açık sayfa belirler.
+const WORK = 'Çalışma modu'
 type Page = { to: string; label: string; hint: string; icon: typeof Home }
 type NavItem = Page & { tabs?: Page[] }
 const tab = (to: string, label: string, hint: string, icon: typeof Home): Page => ({ to, label, hint, icon })
@@ -32,7 +34,7 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
-    title: 'Ekip',
+    title: WORK,
     items: [
       {
         to: '/calisma', label: 'Çalışma', hint: 'Pano, görevler, takvim', icon: LayoutDashboard,
@@ -75,6 +77,7 @@ export const allPages: Page[] = navGroups.flatMap((g) => g.items.flatMap((i) => 
 const links = navGroups.flatMap((g) => g.items)
 const pathsOf = (n: NavItem) => (n.tabs ?? [n]).map((t) => t.to)
 const mobileMain = ['/', '/veriler', '/reklamlar', '/yayin']
+const mobileWork = ['/calisma', '/plan', '/notlar']
 
 // Verilerin en son ne zaman güncellendiği (en yeni veri toplama ya da kaynak senkronu); dakikada bir tazelenir
 function LastSync() {
@@ -156,6 +159,9 @@ export default function Layout() {
   const isActive = (to: string) => (to === '/' ? loc.pathname === '/' : loc.pathname.startsWith(to))
   const current = links.find((n) => pathsOf(n).some(isActive))
   const on = (n: NavItem) => n === current
+  const working = navGroups.some((g) => g.title === WORK && current && g.items.includes(current))
+  const groups = navGroups.filter((g) => (g.title === WORK) === working)
+  const bottom = working ? mobileWork : mobileMain
 
   return (
     <div className="page">
@@ -180,7 +186,7 @@ export default function Layout() {
               </button>
               {menu && (
                 <nav className="menu-pop" aria-label="Ana menü">
-                  {navGroups.map((g) => (
+                  {groups.map((g) => (
                     <div key={g.title} className="menu-group">
                       <span className="menu-title">{g.title}</span>
                       {g.items.map((n) => (
@@ -201,6 +207,10 @@ export default function Layout() {
 
             <div className="top-right">
               <LastSync />
+              <Link to={working ? '/' : '/calisma'} className={`btn sm mode-btn ${working ? 'on' : ''}`} title={working ? 'Panele dön' : 'Çalışma modu'} aria-label={working ? 'Panele dön' : 'Çalışma modu'}>
+                {working ? <ArrowLeft size={14} /> : <Briefcase size={14} />}
+                <span>{working ? 'Panele dön' : 'Çalışma modu'}</span>
+              </Link>
               <button type="button" className="icon-btn" onClick={() => setCmd(true)} title="Hızlı arama (Ctrl+K)" aria-label="Hızlı arama">
                 <Search size={15} />
               </button>
@@ -224,7 +234,7 @@ export default function Layout() {
           <div className="shell">
           {/* Geniş ekranda her zaman görünen sol menü: sayfalar ve açık sayfanın sekmeleri */}
           <nav className="sidenav" aria-label="Sol menü">
-            {navGroups.map((g) => (
+            {groups.map((g) => (
               <div key={g.title} className="side-group">
                 <span className="menu-title">{g.title}</span>
                 {g.items.map((n) => (
@@ -265,16 +275,16 @@ export default function Layout() {
       </div>
 
       <nav className="bottom-nav" aria-label="Alt menü">
-        {links.filter((n) => mobileMain.includes(n.to)).map((n) => (
+        {links.filter((n) => bottom.includes(n.to)).map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === '/'} className={on(n) ? 'active' : ''}>
             <span className="bn-icon"><n.icon size={18} /></span>
             {n.label}
           </NavLink>
         ))}
-        <button type="button" onClick={() => setSheet(true)} className={mobileMain.includes(current?.to ?? '/') ? '' : 'active'} aria-label="Tüm menü">
+        <button type="button" onClick={() => setSheet(true)} className={bottom.includes(current?.to ?? '/') ? '' : 'active'} aria-label="Tüm menü">
           <span className="bn-icon"><Menu size={18} /></span>
           Menü
-          {critical > 0 && <span className="menu-badge">{critical}</span>}
+          {!working && critical > 0 && <span className="menu-badge">{critical}</span>}
         </button>
       </nav>
 
@@ -284,7 +294,7 @@ export default function Layout() {
             <Brand />
             <button type="button" className="icon-btn" onClick={() => setSheet(false)} aria-label="Menüyü kapat"><X size={18} /></button>
           </div>
-          {navGroups.map((g) => (
+          {groups.map((g) => (
             <div key={g.title} className="sheet-group">
               <span className="menu-title">{g.title}</span>
               <div className="sheet-grid">
