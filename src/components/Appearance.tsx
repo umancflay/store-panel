@@ -3,6 +3,7 @@ import { ImagePlus, Palette } from 'lucide-react'
 import { PRESETS, applyBackground, compressImage, useBackground, type Background } from '../lib/background'
 import { usePeople } from '../lib/data'
 import { useStore } from '../lib/store'
+import { THEMES, useTheme } from '../lib/theme'
 
 // Ayarlar › Görünüm: arka plan fotoğrafı (hazır ya da kendi fotoğrafın) ve karartma; klasik koyu tema da seçilebilir
 export default function Appearance() {
@@ -10,6 +11,8 @@ export default function Appearance() {
   const { toast } = useStore()
   const [bg, save] = useBackground(me.email)
   const input = useRef<HTMLInputElement>(null)
+  const [theme, saveTheme] = useTheme(me.email)
+  const pickTheme = (next: typeof theme) => saveTheme(next).catch((e) => toast('Kaydedilemedi: ' + (e as Error).message, 'warn'))
   // Kaydırırken sadece ekranda değişir; bırakınca kaydedilir
   const [dim, setDim] = useState(bg.kind === 'none' ? 0.35 : bg.dim)
   useEffect(() => { if (bg.kind !== 'none') setDim(bg.dim) }, [bg])
@@ -29,7 +32,20 @@ export default function Appearance() {
   return (
     <section className="card">
       <div className="card-title flex" style={{ gap: 8 }}><Palette size={16} /> Görünüm</div>
-      <div className="card-sub" style={{ marginBottom: 12 }}>Obsidyen siyahı ve buz grisi; istersen arka plana fotoğraf koy · bu hesapta her cihazda aynı</div>
+      <div className="card-sub" style={{ marginBottom: 12 }}>Renk kombinasyonunu ve arka planı seç · bu hesapta her cihazda aynı</div>
+
+      <div className="theme-grid">
+        {THEMES.map((t) => (
+          <button key={t.id} type="button" className={`theme-opt ${theme.id === t.id ? 'on' : ''}`} onClick={() => pickTheme({ ...theme, id: t.id })} aria-pressed={theme.id === t.id}>
+            <span className="theme-sw">{t.colors.map((c) => <i key={c} style={{ background: c }} />)}</span>
+            {t.name}
+          </button>
+        ))}
+      </div>
+      <label className="flex" style={{ gap: 8, margin: '12px 0 16px', fontSize: 12, cursor: 'pointer' }}>
+        <input type="checkbox" checked={theme.parallax} onChange={(e) => pickTheme({ ...theme, parallax: e.target.checked })} />
+        Hareketli arka plan (parallax): fareyle ve kaydırdıkça derinlik hissi
+      </label>
 
       <div className="bg-grid">
         <button type="button" className={`bg-opt dark ${bg.kind === 'none' ? 'on' : ''}`} onClick={() => pick({ kind: 'none' })} aria-label="Obsidyen"><span>Obsidyen</span></button>

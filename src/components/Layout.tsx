@@ -13,6 +13,7 @@ import CommandPalette from './CommandPalette'
 import { Brand, initials } from './ui'
 import { usePresenceTracker } from '../lib/presence'
 import { useBackground } from '../lib/background'
+import Parallax from './Parallax'
 
 // Menü grupları: günlük bakış, mağaza/gelir ve ayrı duran çalışma modu. Benzer sayfalar tek menü öğesinde sekme olarak durur.
 // Çalışma modu sayfaları (görev, plan, belge) normal panelde görünmez; hangi modda olunduğunu açık sayfa belirler.
@@ -171,6 +172,7 @@ export default function Layout() {
       <div className="glow-pool" />
       <div className="aurora a1" />
       <div className="aurora a2" />
+      <Parallax />
 
       <div className="frame">
         <div className="frame-inner">

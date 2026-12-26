@@ -13,9 +13,10 @@ import Select from '../components/Select'
 import GoalCard from '../components/GoalCard'
 import { EcpmGuard } from '../components/Guards'
 import Sales from '../components/Sales'
-import TotalEarnings from '../components/TotalEarnings'
+import RevenueBoard, { PaymentTable } from '../components/RevenueBoard'
 
 type View = 'game' | 'country' | 'format' | 'unit'
+type Tab = 'genel' | 'odeme' | 'satis' | 'reklam' | 'hedef'
 const formatColors = ['#f4faff', '#C9D3DD', '#7F8D9C', '#7e8790', '#cdd6df']
 const DOW = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']
 
@@ -24,6 +25,7 @@ const ecpmDropped = (cur: number, prev: number) => prev > 0 && change(cur, prev)
 const fillBad = (v: number) => v < 85
 
 export default function Revenue() {
+  const [tab, setTab] = useState<Tab>('genel')
   const [range, setRange] = useState<'7' | '30'>('30')
   const [view, setView] = useState<View>('game')
   const [game, setGame] = useState('all')
@@ -84,11 +86,28 @@ export default function Revenue() {
   return (
     <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <SampleBanner />
-      <TotalEarnings />
+      <div className="flex between wrap" style={{ gap: 10, alignItems: 'center' }}>
+        <h1 style={{ fontSize: 30, fontWeight: 300, margin: 0 }}>Gelir</h1>
+        <Seg<Tab> value={tab} onChange={setTab} options={[
+          { value: 'genel', label: 'Genel' }, { value: 'odeme', label: 'Ödemeler' }, { value: 'satis', label: 'Satışlar' }, { value: 'reklam', label: 'Reklam' }, { value: 'hedef', label: 'Hedef ve alarm' },
+        ]} />
+      </div>
+
+      {tab === 'genel' && <RevenueBoard />}
+      {tab === 'odeme' && <PaymentTable />}
+      {tab === 'satis' && <Sales />}
+      {tab === 'hedef' && (
+        <div className="grid g-2" style={{ alignItems: 'start' }}>
+          <GoalCard />
+          <EcpmGuard />
+        </div>
+      )}
+      {tab === 'reklam' && (
+      <>
       <div className="page-head flex between wrap" style={{ gap: 14, alignItems: 'flex-end' }}>
         <div>
-          <span className="eyebrow">Gelir · son {r} gün</span>
-          <h1 style={{ fontSize: 'clamp(40px, 7vw, 72px)', fontWeight: 200, letterSpacing: -2 }}>{money(total)}</h1>
+          <span className="eyebrow">Reklam ve satış · son {r} gün</span>
+          <h1 style={{ fontSize: 'clamp(32px, 5vw, 52px)', fontWeight: 200, letterSpacing: -2 }}>{money(total)}</h1>
           <p className="flex" style={{ gap: 10 }}>
             <Delta value={change(t.revenue, p.revenue)} /> önceki {r} güne göre
           </p>
@@ -100,11 +119,6 @@ export default function Revenue() {
           </Select>
           <Seg value={range} onChange={setRange} options={[{ value: '7', label: '7 gün' }, { value: '30', label: '30 gün' }]} />
         </div>
-      </div>
-
-      <div className="grid g-2" style={{ alignItems: 'start' }}>
-        <GoalCard />
-        <EcpmGuard />
       </div>
 
       {connected.admob || demo ? <AdmobSummary /> : null}
@@ -286,8 +300,6 @@ export default function Revenue() {
         </div>
       </section>
 
-      <Sales />
-
       <section className="card">
         <div className="card-head">
           <div>
@@ -354,6 +366,8 @@ export default function Revenue() {
           {view === 'unit' && <UnitTable units={units} />}
         </div>
       </section>
+      </>
+      )}
     </div>
   )
 }
