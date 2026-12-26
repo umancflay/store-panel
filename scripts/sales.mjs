@@ -25,7 +25,8 @@ export function appleSales(tsv, date, gameBySku, rates) {
     return [{
       store: 'ios', date, game_id, product: at('Title'), units,
       gross: r2(toUsd(units * Math.abs(Number(at('Customer Price'))), at('Customer Currency'), rates)),
-      net: r2(toUsd(units * Number(at('Developer Proceeds')), at('Currency of Proceeds'), rates)),
+      // İadede adet eksi gelir; fiyatın işareti ne olursa olsun tutar adedin yönünü izler
+      net: r2(toUsd(units * Math.abs(Number(at('Developer Proceeds'))), at('Currency of Proceeds'), rates)),
     }]
   })
 }

@@ -18,6 +18,12 @@ test('App Store: sadece uygulama içi satırlar, adet ile çarpılır', () => {
   ])
 })
 
+test('App Store: iade eksi düşer', () => {
+  const head = 'Product Type Identifier\tTitle\tParent Identifier\tUnits\tDeveloper Proceeds\tCurrency of Proceeds\tCustomer Price\tCustomer Currency'
+  const [r] = appleSales([head, 'IA1\tRemove Ads\tapp.sku\t-1\t-70\tTRY\t-100\tTRY'].join('\n'), '2026-12-25', new Map([['app.sku', 'tintura']]), rates)
+  assert.deepEqual([r.units, r.gross, r.net], [-1, -2, -1.4])
+})
+
 test('Google Play: tahsil edilen tutar brüt, vergi ve %15 pay düşülünce net; iade eksi', () => {
   const row = (o) => ({ 'Order Charged Date': '2026-12-07', 'Financial Status': 'Charged', 'Product Title': 'Borsa Pass (Borsa Tycoon)', 'Product ID': 'com.x.borsa', 'Currency of Sale': 'TRY', 'Taxes Collected': '20.00', 'Charged Amount': '1,020.00', ...o })
   const games = new Map([['com.x.borsa', 'borsa']])

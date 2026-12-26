@@ -113,7 +113,7 @@ async function sales(appsBySku, appsById, link, days) {
       if (isDownload) e.downloads += units
       else {
         const cur = at(l, 'Currency of Proceeds')
-        e.iap_revenue = +(e.iap_revenue + (rates[cur] ? (units * Number(at(l, 'Developer Proceeds'))) / rates[cur] : 0)).toFixed(2)
+        e.iap_revenue = +(e.iap_revenue + (rates[cur] ? (units * Math.abs(Number(at(l, 'Developer Proceeds')))) / rates[cur] : 0)).toFixed(2)
       }
       rows.set(key, e)
     }
