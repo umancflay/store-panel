@@ -1432,7 +1432,10 @@ html.glass .px-layer { display: none; }
 html.glass.parallax .page::before { transform: translate3d(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -14px), 0) scale(1.06); }
 
 /* ---------- Gelir panosu ---------- */
-.rb { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2.6fr) minmax(230px, 1.1fr); gap: 14px; align-items: start; }
+.rb { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2.6fr) minmax(230px, 1.1fr); gap: 14px; align-items: stretch; }
+.rb-col > :last-child { flex: 1; }
+.rb-main { display: flex; flex-direction: column; }
+.rb-bottom { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
 .rb-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .rb-big { font-size: 34px; font-weight: 200; letter-spacing: -1px; margin: 4px 0; }
 .rb-spark { display: flex; align-items: flex-end; gap: 3px; height: 46px; margin-top: 12px; }
@@ -1444,7 +1447,9 @@ html.glass.parallax .page::before { transform: translate3d(calc(var(--px, 0) * -
 .rb-tile { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); border-left: 3px solid color-mix(in srgb, var(--c1) 35%, transparent); background: var(--inner); color: var(--muted); font: 400 11px var(--font); text-align: left; cursor: pointer; min-width: 0; }
 .rb-tile b { font-size: clamp(14px, 1.5vw, 22px); font-weight: 300; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rb-tile.on { border-color: color-mix(in srgb, var(--c1) 55%, transparent); border-left-color: var(--c1); background: color-mix(in srgb, var(--c1) 12%, transparent); }
-.rb-chart { height: 430px; }
+.rb-chart { flex: 1; min-height: 360px; position: relative; }
+.rb-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.rb-add .select { flex: 1; min-width: 110px; }
 .rb-lines { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: 12px; }
 .rb-lines div { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); }
 .rb-lines b { color: var(--text); font-weight: 500; }
@@ -1461,10 +1466,13 @@ html.glass.parallax .page::before { transform: translate3d(calc(var(--px, 0) * -
 @media (max-width: 700px) {
   .rb { grid-template-columns: minmax(0, 1fr); }
   .rb-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rb-chart { height: 280px; }
+  .rb-chart { min-height: 280px; }
+  .rb-bottom { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Parallax katmanı sayfa zemininin üstünde, içeriğin altında kalsın; zemin ve ışıklar temaya uysun */
 .page { isolation: isolate; }
 html[data-theme]:not(.glass) .page { background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--c2) 14%, var(--bg)) 0%, var(--bg) 62%); }
 html[data-theme] .aurora { background: radial-gradient(closest-side, color-mix(in srgb, var(--c1) 26%, transparent), transparent); }
+/* Alttaki süs ışığı sayfayı uzatıp boş, çizgili bir şerit bırakmasın */
+.page { overflow: clip; }

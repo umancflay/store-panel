@@ -1,12 +1,12 @@
 // Mağazalardan paranın ne zaman, yaklaşık ne kadar geleceği.
-// Kurallar: AdMob ay bitince kesinleşir, 100 $ eşiğini geçince ertesi ayın 21'inde ödenir (altı devreder);
+// Kurallar: AdMob ay bitince kesinleşir, eşiği (TL hesapta 200 ₺) geçince ertesi ayın 21'i civarında ödenir (altı devreder);
 // Google Play ertesi ayın 15'i; Apple kendi mali ayı bitiminden yaklaşık 33 gün sonra.
 export type Source = 'admob' | 'play' | 'apple'
 export type MonthAmount = { source: Source; month: string; usd: number } // month: '2026-12'
 // past: tarihi geçti · due: ay kapandı, ödeme bekliyor · open: ay sürüyor · below: AdMob eşiğinin altında
 export type Payout = { source: Source; months: string[]; date: string | null; usd: number; status: 'past' | 'due' | 'open' | 'below' }
 
-export const ADMOB_MIN_USD = 100
+export const ADMOB_MIN_TRY = 200
 // Apple mali takvimi (yayınlanmış tahmini ödeme günleri); listede olmayan aylar +33 gün
 const APPLE: Record<string, string> = { '2026-10': '2026-12-03', '2026-11': '2026-12-31', '2026-12': '2027-02-04' }
 
@@ -18,7 +18,20 @@ export function payDate(source: Source, month: string) {
 
 const r2 = (v: number) => Math.round(v * 100) / 100
 
-export function payouts(amounts: MonthAmount[], today: string): Payout[] {
+// Apple mali ayları (FY2027 ilk çeyreği) takvim ayından kayar
+export const appleMonth = (date: string) => (date >= '2026-11-29' && date <= '2027-01-02' ? '2026-12' : date.slice(0, 7))
+
+// Hesaba geldiği bilinen ödemeler, kapsadıkları ayları tahminden düşer:
+// AdMob ve Play ödeme ayından önceki ayları, Apple ödemeden yaklaşık 40 gün öncesinin ayına kadarını
+export function unsettled(amounts: MonthAmount[], received: { source: Source; date: string }[]) {
+  return amounts.filter((a) => !received.some((r) => {
+    if (r.source !== a.source) return false
+    if (r.source !== 'apple') return a.month < r.date.slice(0, 7)
+    return a.month <= new Date(Date.parse(r.date) - 40 * 86400000).toISOString().slice(0, 7)
+  }))
+}
+
+export function payouts(amounts: MonthAmount[], today: string, admobMinUsd: number): Payout[] {
   const current = today.slice(0, 7)
   const byKey = new Map<string, MonthAmount>()
   for (const a of amounts) {
@@ -37,7 +50,7 @@ export function payouts(amounts: MonthAmount[], today: string): Payout[] {
     }
     carry += a.usd
     months.push(a.month)
-    if (carry >= ADMOB_MIN_USD) {
+    if (carry >= admobMinUsd) {
       out.push({ source: 'admob', months, date: payDate('admob', a.month), usd: r2(carry), status: status(payDate('admob', a.month), a.month) })
       carry = 0
       months = []

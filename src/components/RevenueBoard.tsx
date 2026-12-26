@@ -3,25 +3,27 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { useRevenueData, monthAmounts } from '../lib/revenueData'
 import { useSetting } from '../lib/rows'
 import { earnings } from '../lib/earnings'
-import { payouts, withTax, ADMOB_MIN_USD, type Payout } from '../lib/payouts'
+import { payouts, unsettled, withTax, ADMOB_MIN_TRY, type Payout } from '../lib/payouts'
+import Received, { useReceived } from './Received'
 import { currencySymbol, dayLabel, int, localIso, money, money2, short } from '../lib/format'
 import { ChartTip, GameChip, Seg } from './ui'
 
 type Metric = 'total' | 'ad' | 'iap' | 'impressions' | 'ecpm'
 type Range = '30' | '90' | 'all'
 const SOURCE = { admob: 'AdMob', apple: 'App Store', play: 'Google Play' }
-const STATUS = { past: 'ödendi (tahmini)', due: 'yolda', open: 'ay sürüyor', below: 'eşik bekleniyor' }
+const STATUS = { past: 'tarihi geçti: geldiyse ekle', due: 'yolda', open: 'ay sürüyor', below: 'eşik bekleniyor' }
 const monthName = (m: string) => new Date(m + '-15').toLocaleDateString('tr-TR', { month: 'long' })
 const longDate = (d: string) => new Date(d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
 
 function usePayments() {
   const data = useRevenueData()
   const [tax, saveTax] = useSetting<{ rate: number }>('tax', { rate: 15 })
+  const [received, saveReceived] = useReceived()
   if (!data.ads) return { ...data, ready: false as const, tax, saveTax }
   const today = localIso(new Date())
-  const { amounts, projected } = monthAmounts(data.ads, data.sales, today)
-  const list = payouts(amounts, today).map((p) => ({ ...p, ...withTax(p.usd * data.latest, tax.rate) }))
-  return { ...data, ready: true as const, ads: data.ads, today, list, projected, tax, saveTax }
+  const { amounts, projected } = monthAmounts(data.ads, data.sales, today, data.latest, data.tl)
+  const list = payouts(unsettled(amounts, received.items), today, ADMOB_MIN_TRY / data.usdTry).map((p) => ({ ...p, ...withTax(p.usd * data.latest, tax.rate) }))
+  return { ...data, ready: true as const, ads: data.ads, today, list, projected, tax, saveTax, received, saveReceived }
 }
 
 const daysTo = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000)
@@ -91,7 +93,7 @@ export default function RevenueBoard() {
   let offset = 0
   const arc = 'M 14 100 A 86 86 0 0 1 186 100'
 
-  const upcoming = list.filter((p) => p.date && p.status !== 'past')
+  const upcoming = list.filter((p) => p.date && p.status !== 'past' && p.net >= 1)
   const next = upcoming[0]
   const waiting = list.filter((p) => p.status !== 'past')
   const waitingNet = waiting.reduce((s, p) => s + p.net, 0)
@@ -149,6 +151,7 @@ export default function RevenueBoard() {
           <Seg<Range> value={range} onChange={setRange} options={[{ value: '30', label: '30 gün' }, { value: '90', label: '90 gün' }, { value: 'all', label: 'Tümü' }]} />
         </div>
         <div className="rb-chart">
+          <div style={{ position: 'absolute', inset: 0 }}>
           <ResponsiveContainer>
             <BarChart data={series} margin={{ left: -8, right: 0, top: 6 }} barCategoryGap="18%">
               <CartesianGrid stroke="rgba(218,228,240,0.06)" vertical={false} />
@@ -158,6 +161,7 @@ export default function RevenueBoard() {
               {bars.map(([k, name, color]) => <Bar key={k} dataKey={k} name={name} stackId="1" fill={color} />)}
             </BarChart>
           </ResponsiveContainer>
+          </div>
         </div>
       </section>
 
@@ -179,8 +183,7 @@ export default function RevenueBoard() {
           )}
           {below && (
             <div className="card-sub" style={{ marginTop: 10 }}>
-              AdMob eşiği: ${Math.round(below.usd)} / ${ADMOB_MIN_USD}
-              <div className="bar" style={{ marginTop: 6 }}><i style={{ width: `${Math.min(100, (below.usd / ADMOB_MIN_USD) * 100)}%` }} /></div>
+              AdMob eşiği: {money(below.usd * latest)} birikti, eşik {int(ADMOB_MIN_TRY)} ₺
             </div>
           )}
         </section>
@@ -197,19 +200,29 @@ export default function RevenueBoard() {
             ))}
           </div>
         </section>
+      </div>
+
+      <div className="rb-bottom">
+        <Received />
         <section className="card">
           <div className="card-title">Oyunlar</div>
-          <div className="rb-list">
-            {rows.slice(0, 4).map((g) => (
-              <div key={g.game_id} className="inner">
-                <GameChip id={g.game_id} />
-                <b>{money(g.total)}</b>
-              </div>
-            ))}
-            {rows.length > 4 && <div className="card-sub">Diğer {rows.length - 4} oyun: {money(sum.total - rows.slice(0, 4).reduce((s, g) => s + g.total, 0))}</div>}
+          <div className="table-wrap" style={{ marginTop: 10 }}>
+            <table>
+              <thead><tr><th>Oyun</th><th className="num">Reklam</th><th className="num">Satış</th><th className="num">Toplam</th></tr></thead>
+              <tbody>
+                {rows.map((g) => (
+                  <tr key={g.game_id}>
+                    <td><GameChip id={g.game_id} /></td>
+                    <td className="num">{money(g.ad)}</td>
+                    <td className="num">{money(g.iap)}</td>
+                    <td className="num"><b>{money(g.total)}</b></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+          <div className="card-sub">{tl ? `Kur: 1 $ = ${money2(latest)}. ` : ''}Rakamlar tahminidir.</div>
         </section>
-        <div className="card-sub">{tl ? `Kur: 1 $ = ${money2(latest)}. ` : ''}Rakamlar tahminidir.</div>
       </div>
     </div>
   )
@@ -222,6 +235,7 @@ export function PaymentTable() {
   const { list, tax, saveTax, projected, latest } = data
   return (
     <>
+      <Received />
       <section className="card">
         <div className="card-head">
           <div>
@@ -240,7 +254,7 @@ export function PaymentTable() {
             <tbody>
               {list.map((p) => (
                 <tr key={p.source + p.months[0]} style={p.status === 'past' ? { opacity: 0.55 } : undefined}>
-                  <td>{p.date ? longDate(p.date) : `$${ADMOB_MIN_USD} olunca`}</td>
+                  <td>{p.date ? longDate(p.date) : `${ADMOB_MIN_TRY} ₺ olunca`}</td>
                   <td>{SOURCE[p.source]}</td>
                   <td>{label(p)}</td>
                   <td className="num">{money2(p.gross)}</td>
@@ -257,7 +271,7 @@ export function PaymentTable() {
         <div className="card-title">Nasıl hesaplanıyor?</div>
         <ul className="rb-notes">
           <li><b>Vergi %15:</b> Gelir Vergisi Kanunu mükerrer 20/B. Vergi dairesinden istisna belgesi alıp ödemeleri o belgeyle açılan banka hesabına alırsan banka %15 keser ve iş biter (2026 sınırı 5,3 milyon TL). Bu hesabın yoksa ya da şirketin varsa oran farklıdır; muhasebeciye sorup yukarıdan değiştir.</li>
-          <li><b>AdMob:</b> ay bitince kesinleşir, bakiye $100’ı geçmişse ertesi ayın 21’inde ödenir. Bu ayın geliri, son 7 günün ortalamasıyla ay sonuna tamamlandı ({money(projected * latest)} eklendi).</li>
+          <li><b>AdMob:</b> ay bitince kesinleşir, bakiye 200 ₺’yi geçmişse ertesi ayın 21–26’sı arasında ödenir. Bu ayın geliri, son 7 günün ortalamasıyla ay sonuna tamamlandı ({money(projected * latest)} eklendi).</li>
           <li><b>Google Play:</b> ertesi ayın 15’i. Tutar, vergi ve %15 Google payı düşülmüş tahmindir.</li>
           <li><b>App Store:</b> Apple’ın mali ayı bitiminden yaklaşık 33 gün sonra.</li>
           <li>Banka kesintisi ve kur farkı hesaba katılmadı. Kesin tutarı mağazaların ödeme sayfaları gösterir.</li>
