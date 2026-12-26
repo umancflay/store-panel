@@ -70,7 +70,7 @@ async function rating(appId) {
 
 // Para birimlerini USD'ye çevirmek için bedava kur servisi
 async function usdRates() {
-  const r = await fetch('https://api.frankfurter.app/latest?from=USD').then((x) => x.json()).catch(() => null)
+  const r = await fetch('https://open.er-api.com/v6/latest/USD').then((x) => x.json()).catch(() => null)
   return { USD: 1, ...(r?.rates ?? {}) }
 }
 
@@ -113,7 +113,7 @@ async function sales(appsBySku, appsById, link, days) {
       if (isDownload) e.downloads += units
       else {
         const cur = at(l, 'Currency of Proceeds')
-        e.iap_revenue = +(e.iap_revenue + (units * Number(at(l, 'Developer Proceeds'))) / (rates[cur] ?? 1)).toFixed(2)
+        e.iap_revenue = +(e.iap_revenue + (rates[cur] ? (units * Number(at(l, 'Developer Proceeds'))) / rates[cur] : 0)).toFixed(2)
       }
       rows.set(key, e)
     }

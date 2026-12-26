@@ -81,7 +81,7 @@ async function vitals(pkg, metricSet, metric) {
 }
 
 // Play Console CSV raporları UTF-16 olarak gelir. Cihaz adlarında virgül olabilir, tırnaklı alanları da okur.
-function parseCsv(buf) {
+export function parseCsv(buf) {
   const text = buf[0] === 0xff && buf[1] === 0xfe ? buf.toString('utf16le').slice(1) : buf.toString('utf8').replace(/^\uFEFF/, '')
   const split = (line) => {
     const out = []

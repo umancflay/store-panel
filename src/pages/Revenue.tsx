@@ -12,6 +12,7 @@ import AdmobSummary from '../components/AdmobSummary'
 import Select from '../components/Select'
 import GoalCard from '../components/GoalCard'
 import { EcpmGuard } from '../components/Guards'
+import Sales from '../components/Sales'
 
 type View = 'game' | 'country' | 'format' | 'unit'
 const formatColors = ['#f4faff', '#C9D3DD', '#7F8D9C', '#7e8790', '#cdd6df']
@@ -282,6 +283,8 @@ export default function Revenue() {
           </table>
         </div>
       </section>
+
+      <Sales />
 
       <section className="card">
         <div className="card-head">

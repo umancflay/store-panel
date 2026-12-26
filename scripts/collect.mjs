@@ -18,6 +18,7 @@ import { applyGoals } from './goals.mjs'
 import { collectGmail } from './gmail.mjs'
 import { runAi, aiReady } from './ai.mjs'
 import { sendReplies } from './replies.mjs'
+import { collectSales } from './sales.mjs'
 import { needsAdPlans, runAdPlans } from './adplans.mjs'
 import { flushOutbox, notifyCritical, notifyDaily, pushReady } from './push.mjs'
 import { needsWorkPlan, runWorkPlan } from './workplan.mjs'
@@ -64,6 +65,7 @@ if (job === 'daily' || job === 'manual' || light) {
   await step('Dolar kuru', null, true, collectFx)
   await step('Google Play', 'google_play', playReady, () => collectPlay({ light }))
   await step('App Store', 'app_store', appStoreReady, () => collectAppStore({ light }))
+  await step('Satış dökümü', null, playReady || appStoreReady, collectSales, { soft: true })
   await step('Meta', 'meta', metaReady, () => collectMeta({ light }))
   await step('Firebase', 'firebase', firebaseReady, collectFirebase, { soft: true })
   // Rakip ve anahtar kelime takibi: günde bir (ya da panelde "Şimdi kontrol et"e basılınca sonraki işte)
