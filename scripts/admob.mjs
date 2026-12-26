@@ -20,7 +20,9 @@ export async function collectAdmob() {
   // TL tutarı olmayan eski satırlar varsa da 60 gün geriye git (bir kerelik doldurma)
   const existing = await db('admob_daily?select=date&limit=1')
   const missingTry = await db(`admob_daily?select=date&revenue_try=is.null&date=gte.${daysAgo(60).toISOString().slice(0, 10)}&limit=1`)
-  const fromDays = existing.length > 0 && missingTry.length === 0 ? 3 : 60
+  // Toplam kazanç için bir kerelik bütün geçmiş (2 yıl) çekilir
+  const [full] = await db('app_settings?select=value&key=eq.admob_full')
+  const fromDays = !full ? 730 : existing.length > 0 && missingTry.length === 0 ? 3 : 60
 
   const DIMS = ['DATE', 'APP', 'AD_UNIT', 'COUNTRY', 'FORMAT', 'PLATFORM']
   const generate = (currencyCode, metrics) =>
@@ -62,6 +64,7 @@ export async function collectAdmob() {
   })
 
   await upsert('admob_daily', out, 'date,game_id,platform,country,ad_unit_id')
+  if (!full) await upsert('app_settings', [{ key: 'admob_full', value: { at: new Date().toISOString() } }], 'key')
   const shown = await revealEarning(out)
   await setConnection('admob', 'connected', `${out.length} satır güncellendi (son ${fromDays} gün)${shown.length ? ` · gösterilmeye başlandı: ${shown.join(', ')}` : ''}`)
   console.log(`AdMob: ${out.length} satır yazıldı.`)

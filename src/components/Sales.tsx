@@ -10,16 +10,16 @@ export default function Sales() {
   const { fx, currency } = useData()
   const [data] = useSetting<{ at: string | null; rows: Sale[] }>('iap_sales', { at: null, rows: [] })
   const days = Object.keys(fx).sort()
-  const rate = currency === 'TRY' ? fx[days[days.length - 1]] ?? 1 : 1
-  const show = (usd: number) => money(usd * rate)
+  const latest = fx[days[days.length - 1]] ?? 1
+  const rate = (date: string) => (currency === 'TRY' ? fx[date] ?? latest : 1)
 
   const groups = new Map<string, { game_id: string; store: Sale['store']; product: string; units: number; gross: number; net: number; last: string }>()
   for (const s of data.rows) {
     const k = `${s.game_id}|${s.store}|${s.product}`
     const g = groups.get(k) ?? { game_id: s.game_id, store: s.store, product: s.product, units: 0, gross: 0, net: 0, last: s.date }
     g.units += s.units
-    g.gross += s.gross
-    g.net += s.net
+    g.gross += s.gross * rate(s.date)
+    g.net += s.net * rate(s.date)
     if (s.date > g.last) g.last = s.date
     groups.set(k, g)
   }
@@ -45,16 +45,16 @@ export default function Sales() {
                   <td>{g.product}</td>
                   <td>{platformLabel(g.store)}</td>
                   <td className="num">{int(g.units)}</td>
-                  <td className="num">{show(g.gross)}</td>
-                  <td className="num">{show(g.net)}</td>
+                  <td className="num">{money(g.gross)}</td>
+                  <td className="num">{money(g.net)}</td>
                   <td className="num">{dayLabel(g.last)}</td>
                 </tr>
               ))}
               <tr>
                 <td colSpan={3}><b>Toplam</b></td>
                 <td className="num"><b>{int(total.units)}</b></td>
-                <td className="num"><b>{show(total.gross)}</b></td>
-                <td className="num"><b>{show(total.net)}</b></td>
+                <td className="num"><b>{money(total.gross)}</b></td>
+                <td className="num"><b>{money(total.net)}</b></td>
                 <td />
               </tr>
             </tbody>
