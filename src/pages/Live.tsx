@@ -1,4 +1,5 @@
 import LiveDashboard from '../components/LiveDashboard'
+import LivePlayers from '../components/LivePlayers'
 import WeeklyReport from '../components/WeeklyReport'
 import { SampleBanner } from '../components/ui'
 
@@ -12,6 +13,7 @@ export default function Live() {
         <h1>Şu an neler oluyor</h1>
       </div>
       <LiveDashboard />
+      <LivePlayers />
       <WeeklyReport />
     </div>
   )

@@ -339,3 +339,9 @@ Küçük bir Unity mobil oyun stüdyosu (Voo Game Studio / Pixel Game) için tek
 - Ana sayfa: karşılama yazısı küçüldü, tam ekran boşluk kalktı; canlı para şeridi ilk ekranda.
 - Reklam sayfası üç bölüm (`?bolum=`): Pano (kampanyalar, rakamlar, kâr, bütçe bekçisi) · Fikir ve plan (trendler, Claude planı, onay bekleyenler) · Hesaplar (bağlantılar, Google Ads betiği).
 - Oyunlar › yeni "Fikirler" sekmesi (`#/fikirler`, `pages/Ideas.tsx`): oyun fikirleri + popüler oyunlar. Rakipler sayfasında sadece arama sırası ve rakipler kaldı.
+
+## Canlı oyuncular: oyunun kendi gönderdiği sayılar (28 Aralık 2026)
+- Unity Analytics'in dışarıdan okuma API'si yok; bu yüzden oyun aynı sayıları panele de yollar. İlk oyun PackShop 1.0.9 (`StatsPanel.cs`), sadece istatistiğe "Olur" diyenler, dakikada bir.
+- `supabase/phase16-players.sql` (28 Aralık'ta çalıştırıldı): tablolar `play_players`, `play_days`, `play_actions`; yazma kapısı `ingest_play` (herkese açık, oyun listesi ve sınırlar içinde), okuma `play_overview` (yalnız admin). IP yazılmaz, ülke Cloudflare başlığından gelir. 13 ay sonra `oyuncu-temizlik` işi siler. Oyuncu istatistiği kapatınca `forget` ile kaydı silinir.
+- Panel: `LivePlayers.tsx` (oyun sayfası + Canlı veriler), `src/lib/play.ts` (testli).
+- Yeni oyun eklemek: SQL'deki paket listesi + `PLAY_APPS` + oyunda aynı gövdeyle POST.

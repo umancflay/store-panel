@@ -6,6 +6,7 @@ import { ArrowLeft, Download, Wallet, Star, Bug, Package, EyeOff } from 'lucide-
 import { gameById, type Platform } from '../data/sample'
 import Needs from '../components/Needs'
 import Players from '../components/Players'
+import LivePlayers from '../components/LivePlayers'
 import { useData } from '../lib/data'
 import { totalDownloads } from '../lib/downloads'
 import { useStore } from '../lib/store'
@@ -223,6 +224,8 @@ export function GameDetail() {
           )}
         </div>
       </section>
+
+      <LivePlayers gameId={game.id} />
 
       <GameExtras gameId={game.id} />
 
