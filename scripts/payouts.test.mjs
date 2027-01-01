@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { payouts, payDate, withTax, appleMonth, unsettled } from '../src/lib/payouts.ts'
+import { payouts, payDate, withTax, appleMonth, unsettled, monthAmounts, adsToMonthEnd } from '../src/lib/payouts.ts'
 
 test('ödeme günleri: AdMob ertesi ayın 21’i, Play 15’i, Apple ay bitiminden yaklaşık 33 gün sonra', () => {
   assert.equal(payDate('admob', '2026-12'), '2027-01-21')
@@ -40,4 +40,11 @@ test('gelen ödeme, kapsadığı ayları tahminden düşer', () => {
 
 test('vergi: stopaj düşülür', () => {
   assert.deepEqual(withTax(200, 15), { gross: 200, tax: 30, net: 170 })
+})
+
+test('bekleyen paraya ay sonu tahmini karışmaz: yılın ilk günü ocak için yalnız o günün geliri sayılır', () => {
+  const ads = [...Array(7)].map((_, i) => ({ date: `2026-12-${25 + i}`, game_id: 'g', revenue: 10 })).concat({ date: '2027-01-01', game_id: 'g', revenue: 2 })
+  const list = payouts(monthAmounts(ads, [], 1, false), '2027-01-01', 1)
+  assert.deepEqual(list.map((p) => [p.months[0], p.usd, p.status]), [['2026-12', 70, 'due'], ['2027-01', 2, 'open']])
+  assert.equal(Math.round(adsToMonthEnd(ads, '2027-01-01')), 300)
 })

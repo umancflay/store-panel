@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { useRevenueData, monthAmounts } from '../lib/revenueData'
+import { useRevenueData } from '../lib/revenueData'
 import { useSetting } from '../lib/rows'
 import { earnings } from '../lib/earnings'
-import { payouts, unsettled, withTax, ADMOB_MIN_TRY, type Payout } from '../lib/payouts'
+import { adsToMonthEnd, monthAmounts, payouts, unsettled, withTax, ADMOB_MIN_TRY, type Payout } from '../lib/payouts'
 import Received, { useReceived } from './Received'
 import { currencySymbol, dayLabel, int, localIso, money, money2, short } from '../lib/format'
 import { ChartTip, GameChip, Seg } from './ui'
@@ -21,7 +21,8 @@ function usePayments() {
   const [received, saveReceived] = useReceived()
   if (!data.ads) return { ...data, ready: false as const, tax, saveTax }
   const today = localIso(new Date())
-  const { amounts, projected } = monthAmounts(data.ads, data.sales, today, data.latest, data.tl)
+  const amounts = monthAmounts(data.ads, data.sales, data.latest, data.tl)
+  const projected = adsToMonthEnd(data.ads, today)
   const list = payouts(unsettled(amounts, received.items), today, ADMOB_MIN_TRY / data.usdTry).map((p) => ({ ...p, ...withTax(p.usd * data.latest, tax.rate) }))
   return { ...data, ready: true as const, ads: data.ads, today, list, projected, tax, saveTax, received, saveReceived }
 }
@@ -194,11 +195,16 @@ export default function RevenueBoard() {
           <div className="rb-list">
             {upcoming.slice(0, 5).map((p) => (
               <div key={p.source + p.date} className="inner">
-                <span><b>{dayLabel(p.date!)}</b><small>{SOURCE[p.source]} · {label(p)}</small></span>
+                <span><b>{dayLabel(p.date!)}</b><small>{SOURCE[p.source]} · {label(p)}{p.status === 'open' ? ' (şimdiye kadar)' : ''}</small></span>
                 <b>{money(p.net)}</b>
               </div>
             ))}
           </div>
+          {data.projected > 0 && (
+            <div className="card-sub" style={{ marginTop: 10 }}>
+              Tahmin, toplama dahil değil: bu hızla {monthName(month)} sonuna kadar reklamdan yaklaşık {money(withTax(data.projected * latest, data.tax.rate).net)} daha gelebilir.
+            </div>
+          )}
         </section>
       </div>
 
@@ -271,7 +277,7 @@ export function PaymentTable() {
         <div className="card-title">Nasıl hesaplanıyor?</div>
         <ul className="rb-notes">
           <li><b>Vergi %15:</b> Gelir Vergisi Kanunu mükerrer 20/B. Vergi dairesinden istisna belgesi alıp ödemeleri o belgeyle açılan banka hesabına alırsan banka %15 keser ve iş biter (2026 sınırı 5,3 milyon TL). Bu hesabın yoksa ya da şirketin varsa oran farklıdır; muhasebeciye sorup yukarıdan değiştir.</li>
-          <li><b>AdMob:</b> ay bitince kesinleşir, bakiye 200 ₺’yi geçmişse ertesi ayın 21–26’sı arasında ödenir. Bu ayın geliri, son 7 günün ortalamasıyla ay sonuna tamamlandı ({money(projected * latest)} eklendi).</li>
+          <li><b>AdMob:</b> ay bitince kesinleşir, bakiye 200 ₺’yi geçmişse ertesi ayın 21–26’sı arasında ödenir. Bu ayın satırında yalnız şimdiye kadar kazanılan var. Son 7 günün hızıyla ay sonuna kadar {money(projected * latest)} daha gelebilir; bu tahmin toplamlara katılmaz.</li>
           <li><b>Google Play:</b> ertesi ayın 15’i. Tutar, vergi ve %15 Google payı düşülmüş tahmindir.</li>
           <li><b>App Store:</b> Apple’ın mali ayı bitiminden yaklaşık 33 gün sonra.</li>
           <li>Banka kesintisi ve kur farkı hesaba katılmadı. Kesin tutarı mağazaların ödeme sayfaları gösterir.</li>

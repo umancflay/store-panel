@@ -3,7 +3,6 @@ import { useData } from './data'
 import { supabase } from './supabase'
 import { useSetting } from './rows'
 import type { AdDay, IapSale } from './earnings'
-import { appleMonth, type MonthAmount } from './payouts'
 
 export type AdRow = AdDay & { impressions?: number | string }
 export type Sale = IapSale & { store: 'ios' | 'android' }
@@ -40,20 +39,4 @@ export function useRevenueData() {
   const rate = (date: string) => (tl && supabase ? fx[date] ?? latest : 1)
   const usdTry = fx[days[days.length - 1]] ?? 50
   return { ads: supabase ? ads : demoAds, sales: supabase ? iap.rows : demoSales, rate, latest: supabase ? latest : 1, usdTry, tl, failed }
-}
-
-// Ödeme hesabı için ay ay USD tutarlar. İçinde bulunulan ayın reklam geliri, son 7 günün ortalamasıyla ay sonuna tamamlanır.
-// AdMob hesabı TL ödediği için, TL gösterimde AdMob'un kendi TL tutarı korunur (latest: gösterim kuru)
-export function monthAmounts(ads: AdRow[], sales: Sale[], today: string, latest: number, tl: boolean) {
-  const out: MonthAmount[] = [
-    ...ads.map((a) => ({ source: 'admob' as const, month: a.date.slice(0, 7), usd: tl && a.has_try ? Number(a.revenue_try) / latest : Number(a.revenue) })),
-    ...sales.map((s) => (s.store === 'ios' ? { source: 'apple' as const, month: appleMonth(s.date), usd: s.net } : { source: 'play' as const, month: s.date.slice(0, 7), usd: s.net })),
-  ]
-  const t = new Date(today + 'T00:00:00Z')
-  const from = new Date(t.getTime() - 7 * 86400000).toISOString().slice(0, 10)
-  const avg = ads.filter((a) => a.date >= from && a.date < today).reduce((s, a) => s + Number(a.revenue), 0) / 7
-  const left = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate() - t.getUTCDate()
-  const projected = avg * left
-  if (projected > 0) out.push({ source: 'admob', month: today.slice(0, 7), usd: projected })
-  return { amounts: out, projected }
 }

@@ -1,6 +1,8 @@
 // Mağazalardan paranın ne zaman, yaklaşık ne kadar geleceği.
 // Kurallar: AdMob ay bitince kesinleşir, eşiği (TL hesapta 200 ₺) geçince ertesi ayın 21'i civarında ödenir (altı devreder);
 // Google Play ertesi ayın 15'i; Apple kendi mali ayı bitiminden yaklaşık 33 gün sonra.
+import type { AdRow, Sale } from './revenueData'
+
 export type Source = 'admob' | 'play' | 'apple'
 export type MonthAmount = { source: Source; month: string; usd: number } // month: '2026-12'
 // past: tarihi geçti · due: ay kapandı, ödeme bekliyor · open: ay sürüyor · below: AdMob eşiğinin altında
@@ -63,4 +65,21 @@ export function payouts(amounts: MonthAmount[], today: string, admobMinUsd: numb
 export function withTax(gross: number, rate: number) {
   const tax = r2((gross * rate) / 100)
   return { gross: r2(gross), tax, net: r2(gross - tax) }
+}
+
+// Ödeme hesabı için ay ay USD tutarlar: yalnız gerçekten kazanılan para.
+// AdMob hesabı TL ödediği için, TL gösterimde AdMob'un kendi TL tutarı korunur (latest: gösterim kuru)
+export function monthAmounts(ads: AdRow[], sales: Sale[], latest: number, tl: boolean): MonthAmount[] {
+  return [
+    ...ads.map((a) => ({ source: 'admob' as const, month: a.date.slice(0, 7), usd: tl && a.has_try ? Number(a.revenue_try) / latest : Number(a.revenue) })),
+    ...sales.map((s) => (s.store === 'ios' ? { source: 'apple' as const, month: appleMonth(s.date), usd: s.net } : { source: 'play' as const, month: s.date.slice(0, 7), usd: s.net })),
+  ]
+}
+
+// Bu hızla ay sonuna kadar gelebilecek reklam geliri (son 7 günün ortalaması). Tahmindir, bekleyen paraya katılmaz
+export function adsToMonthEnd(ads: AdRow[], today: string) {
+  const t = new Date(today + 'T00:00:00Z')
+  const from = new Date(t.getTime() - 7 * 86400000).toISOString().slice(0, 10)
+  const avg = ads.filter((a) => a.date >= from && a.date < today).reduce((s, a) => s + Number(a.revenue), 0) / 7
+  return avg * (new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate() - t.getUTCDate())
 }
